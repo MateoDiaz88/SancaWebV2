@@ -1,3 +1,9 @@
+:host {
+    display: block;
+    width: min(1100px, 90%);
+    margin-top: 50px;
+}
+
 .card {
     background: #fff;
     border: 1px solid var(--borde);
@@ -75,6 +81,7 @@
     backdrop-filter: blur(3px);
     animation: fade .15s ease-out;
 }
+
 .modal {
     width: 100%;
     max-width: 420px;
@@ -105,7 +112,7 @@
 
 .cal-layout {
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 20px;
     align-items: start;
 }
@@ -144,9 +151,10 @@
     height: 18px;
 }
 
+
 .cal-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 4px;
     transition: opacity .15s;
 }
@@ -164,6 +172,7 @@
 }
 
 .dia {
+    min-width: 0;
     min-height: 96px;
     padding: 6px;
     border: 1px solid var(--borde);
@@ -371,6 +380,12 @@
 }
 
 @media (max-width: 900px) {
+    :host {
+        width: 100%;
+        padding: 0 16px;
+        box-sizing: border-box;
+    }
+
     .cal-layout {
         grid-template-columns: 1fr;
     }

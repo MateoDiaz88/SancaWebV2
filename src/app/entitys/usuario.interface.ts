@@ -1,5 +1,5 @@
 
-export type Rama = 'manada' | 'unidad' | 'caminantes' | 'rover';
+export type NombreRama = 'manada' | 'unidad' | 'caminantes' | 'rover';
 export interface Usuario {
     id: string;
     dni: string;
@@ -8,7 +8,9 @@ export interface Usuario {
     email: string;
     fechaNacimiento: string;   // 'YYYY-MM-DD'
     rol: 'protagonista' | 'educador' | 'admin';
-    rama: Rama | null;
-    fechaIngreso:string ;
+    rama: NombreRama | null;
+    ramaId: string | null;
+    fechaIngreso: string;
     activo: boolean;
 }
+

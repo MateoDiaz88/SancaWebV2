@@ -1,0 +1,98 @@
+<div class="overlay" (click)="cerrar.emit()">
+    <div class="card" (click)="$event.stopPropagation()">
+
+        <div class="head-modal">
+            <div class="head-title">
+                <h1>Asignar rol</h1>
+                <p>
+                    Elegí el rol que tendrá {{ integrante().nombre }}
+                    en su equipo.
+                </p>
+            </div>
+
+            <button type="button" (click)="cerrar.emit()">
+                <svg lucideX></svg>
+            </button>
+        </div>
+
+        <div class="roles-container">
+
+            <button type="button" class="rol-option" [class.selected]="rolSeleccionado() === 'integrante'"
+                (click)="rolSeleccionado.set('integrante')">
+
+                <div class="rol-icon">
+                    <svg lucideUsers></svg>
+                </div>
+
+                <div class="rol-info">
+                    <h3>Integrante</h3>
+                    <p>Forma parte del equipo.</p>
+                </div>
+
+                @if (rolSeleccionado() === 'integrante') {
+                <svg lucideCheck></svg>
+                }
+            </button>
+
+            <button type="button" class="rol-option" [class.selected]="rolSeleccionado() === 'guia'"
+                [disabled]="!rolDisponible('guia')" (click)="rolSeleccionado.set('guia')">
+
+                <div class="rol-icon">
+                    <svg lucideCrown></svg>
+                </div>
+
+                <div class="rol-info">
+                    <h3>Guía</h3>
+                    <p>
+                        {{ rolDisponible('guia')
+                        ? 'Lidera y representa al equipo.'
+                        : 'Este equipo ya tiene un guía.' }}
+                    </p>
+                </div>
+
+                @if (rolSeleccionado() === 'guia') {
+                <svg lucideCheck></svg>
+                }
+            </button>
+
+            <button type="button" class="rol-option" [class.selected]="rolSeleccionado() === 'subguia'"
+                [disabled]="!rolDisponible('subguia')" (click)="rolSeleccionado.set('subguia')">
+
+                <div class="rol-icon">
+                    <svg lucideShieldCheck></svg>
+                </div>
+
+                <div class="rol-info">
+                    <h3>Subguía</h3>
+                    <p>
+                        {{ rolDisponible('subguia')
+                        ? 'Acompaña al guía y lo reemplaza cuando sea necesario.'
+                        : 'Este equipo ya tiene un subguía.' }}
+                    </p>
+                </div>
+
+                @if (rolSeleccionado() === 'subguia') {
+                <svg lucideCheck></svg>
+                }
+            </button>
+
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancelar" (click)="cerrar.emit()">
+                Cancelar
+            </button>
+
+            <button type="button" class="btn-guardar" [disabled]="guardando() || !puedeGuardar()"
+                (click)="cambiarRolIntegrante()">
+
+                @if (guardando()) {
+                Guardando...
+                } @else {
+                Confirmar asignación
+                }
+            </button>
+        </div>
+
+    </div>
+</div>

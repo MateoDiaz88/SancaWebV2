@@ -1,4 +1,4 @@
-import { Rama } from "../../entitys/usuario.interface";
+import { NombreRama } from "../../entitys/usuario.interface";
 
 export function calcularEdad(fecha: string): number {
     const hoy = new Date();
@@ -10,7 +10,7 @@ export function calcularEdad(fecha: string): number {
 }
 
 // Rangos aproximados: ajustalos a los de tu grupo
-export function ramaPorEdad(edad: number): Rama | null {
+export function ramaPorEdad(edad: number): NombreRama | null {
     if (edad >= 7 && edad <= 10) return 'manada';
     if (edad >= 11 && edad <= 14) return 'unidad';
     if (edad >= 15 && edad <= 18) return 'caminantes';

@@ -1,0 +1,62 @@
+<header class="page-head">
+    <div>
+        <h1>Mis cuotas</h1>
+        <p>Estado de tus cuotas del año.</p>
+    </div>
+    <div class="anio-nav">
+        <button class="icon-btn" (click)="anioAnterior()" aria-label="Año anterior">
+            <svg lucideChevronLeft></svg>
+        </button>
+        <strong>{{ anio() }}</strong>
+        <button class="icon-btn" (click)="anioSiguiente()" aria-label="Año siguiente">
+            <svg lucideChevronRight></svg>
+        </button>
+    </div>
+</header>
+
+@if (cargando()) {
+<div class="estado-carga">
+    <span class="spinner"></span>
+    <p>Cargando tus cuotas...</p>
+</div>
+} @else if (error()) {
+<div class="estado-carga error">
+    <p>{{ error() }}</p>
+    <button class="btn-ghost" (click)="cargarCuotas()">Reintentar</button>
+</div>
+} @else {
+    
+    <section class="stats">
+        <article class="card stat">
+            <span>Pagadas</span>
+            <strong class="verde">{{ pagadas() }}</strong>
+        </article>
+        <article class="card stat">
+            <span>Pendientes</span>
+            <strong class="naranja">{{ pendientes() }}</strong>
+        </article>
+        
+    </section>
+    
+    <section class="meses">
+        @for (item of cuotasAnio(); track item.mes) {
+        <article class="card mes-card" [ngClass]="item.estado">
+            <div class="mes-top">
+                <span class="mes-nombre">{{ meses[item.mes - 1] }}</span>
+                <span class="estado {{ item.estado }}">
+                    <span class="punto"></span>{{ etiqueta(item.estado) }}
+                </span>
+            </div>
+    
+            <strong class="mes-importe">
+                {{ item.cuota?.amount != null ? formatearImporte(item.cuota!.amount) : '—' }}
+            </strong>
+    
+            @if (item.cuota?.paid && item.cuota?.paidAt) {
+            <small>Pagada el {{ item.cuota!.paidAt | date:'dd/MM/yyyy' }}</small>
+            }
+        </article>
+        }
+    </section>
+
+}

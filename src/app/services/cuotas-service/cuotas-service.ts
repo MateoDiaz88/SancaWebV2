@@ -24,10 +24,15 @@ export class CuotasService {
   async listarConfig(): Promise<CuotasConfig[]> {
     const { data, error } = await this.client
       .from('cuotas_config')
-      .select('id, year, amount')
-      .order('year');
+      .select('id, year, amount, vigente_desde')
+      .order('vigente_desde', { ascending: false });
+
     if (error) throw error;
-    return (data ?? []).map(c => ({ ...c, amount: Number(c.amount) })) as CuotasConfig[];
+
+    return (data ?? []).map(c => ({
+      ...c,
+      amount: Number(c.amount)
+    })) as CuotasConfig[];
   }
 
   async pagarCuota(idCuota: string) {
@@ -63,15 +68,13 @@ export class CuotasService {
   async obtenerUltimaCuota(idUsuario: string) {
     const añoActual = new Date().getFullYear();
 
-
-
     const { data, error } = await this.client
       .from('cuotas')
       .select('*')
       .eq('user_id', idUsuario)
       .eq('year', añoActual)
       .eq('paid', false)
-      .order('month', { ascending: false })
+      .order('month', { ascending: true })
       .limit(1)
       .maybeSingle();
 
@@ -87,6 +90,22 @@ export class CuotasService {
 
   }
 
+  async obtenerCuotasById(idUser: string | null) {
+    const hoy = new Date();
+    const añoActual = hoy.getFullYear()
+    const { data, error } = await this.client.from("cuotas")
+      .select("*")
+      .eq("user_id", idUser)
+      .eq("year", añoActual);
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+
+  }
+
   async obtenerConfiguracionCuota() {
     const { data, error } = await this.client
       .from('cuotas_config')
@@ -96,6 +115,24 @@ export class CuotasService {
 
     if (error) throw error;
     return data;
+  }
+  async agregarConfig(monto: number, year: number) {
+    const { data, error } = await this.client
+      .from('cuotas_config')
+      .insert({
+        year,
+        amount: monto,
+        vigente_desde: new Date().toISOString().split('T')[0]
+      })
+      .select('id, year, amount, vigente_desde')
+      .single();
+
+    if (error) throw error;
+
+    return {
+      ...data,
+      amount: Number(data.amount)
+    } as CuotasConfig;
   }
 }
 

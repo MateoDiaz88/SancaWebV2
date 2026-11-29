@@ -40,7 +40,13 @@ export class Login {
     try {
       const { dni, password } = this.form.getRawValue();
       await this.authService.login(dni, password);
-      this.router.navigate(['/admin']);
+
+      if(this.authService.rol() === "admin"){
+        this.router.navigate(['/admin']);
+      } else{
+        this.router.navigate(["/app"])
+      }
+
     } catch {
       this.error.set('DNI o contraseña incorrectos.');
     } finally {

@@ -1,0 +1,167 @@
+:host {
+    display: block;
+    width: min(1100px, 90%);
+    margin-top: 50px;
+}
+
+.anio-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.anio-nav strong {
+    min-width: 48px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.stat strong {
+    color: #493442;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.stat .verde {
+    color: #2d6a3a;
+}
+
+.stat .naranja {
+    color: #a36c2e;
+}
+
+.meses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+}
+
+.mes-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 4px solid #eadfd9;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.mes-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(65, 43, 52, .08);
+}
+
+.mes-card.pagada {
+    border-top-color: #66a874;
+}
+
+.mes-card.pendiente {
+    border-top-color: #d99a4e;
+}
+
+.mes-card.vencida {
+    border-top-color: #d9534f;
+}
+
+.mes-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.mes-nombre {
+    color: #493442;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.mes-importe {
+    color: #493442;
+    font-size: 1.3rem;
+}
+
+.mes-card small {
+    color: #a18d98;
+    font-size: .78rem;
+}
+
+.estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.estado .punto {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.estado.pagada {
+    background: #dff0e3;
+    color: #2d6a3a;
+}
+
+.estado.pendiente {
+    background: #fff4e6;
+    color: #a36c2e;
+}
+
+.estado.vencida {
+    background: #fdeaea;
+    color: #b3261e;
+}
+
+.estado.sin-cargar {
+    background: #ece7e4;
+    color: #5b4f55;
+}
+
+.estado-carga {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 240px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.estado-carga p {
+    margin: 0;
+}
+
+.estado-carga.error {
+    flex-direction: column;
+    color: #b3261e;
+}
+
+@media (max-width: 700px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,256 @@
+<section class="mi-rama">
+    <header class="rama-header">
+        <div>
+            <span class="eyebrow">ORGANIZACIÓN</span>
+            <h1>Mi rama</h1>
+            <p>Organizá los equipos y sus integrantes.</p>
+        </div>
+
+        <button class="btn-primary" (click)="toggleCrearEquipo()">
+            <svg lucidePlus></svg>
+            Nuevo equipo
+        </button>
+    </header>
+
+    @if (cargando()) {
+    <div class="estado-carga">
+        <span class="spinner"></span>
+        <p>Cargando integrantes...</p>
+    </div>
+    } @else if (error()) {
+    <div class="estado-error">
+        {{ error() }}
+    </div>
+    } @else {
+
+    <div class="resumen">
+        <article class="resumen-card">
+            <span>Integrantes</span>
+            <strong>{{ integrantes().length }}</strong>
+        </article>
+
+        <article class="resumen-card">
+            <span>Equipos</span>
+            <strong>{{ equipos().length }}</strong>
+        </article>
+
+        <article class="resumen-card">
+            <span>Sin equipo</span>
+            <strong>{{ integrantesSinEquipo().length }}</strong>
+        </article>
+    </div>
+
+    <nav class="rama-tabs">
+        <button [class.active]="vista() === 'equipos'" (click)="vista.set('equipos')">
+            Equipos
+        </button>
+
+        <button [class.active]="vista() === 'integrantes'" (click)="vista.set('integrantes')">
+            Todos los integrantes
+        </button>
+    </nav>
+
+    @if (vista() === 'equipos') {
+
+    <div class="equipos-grid">
+        @for (equipo of equipos(); track equipo.id) {
+        <article class="equipo-card" [style.--equipo-color]="equipo.color">
+
+            <header class="equipo-header">
+                <div class="equipo-titulo">
+                    <span class="equipo-indicador"></span>
+
+                    <div>
+                        <span class="equipo-label">EQUIPO</span>
+                        <h2>{{ equipo.nombre }}</h2>
+                    </div>
+                </div>
+
+                <button class="btn-icon" title="Editar equipo" (click)="editarEquipo(equipo)">
+                    <svg lucidePencil></svg>
+                </button>
+            </header>
+
+            <div class="equipo-lideres">
+                @for (persona of equipo.integrantes; track persona.id) {
+                @if (persona.rol_equipo === 'guia') {
+                <div class="lider">
+                    <svg lucideStar class="lider-icon guia"></svg>
+                    <div>
+                        <small>GUÍA</small>
+                        <strong>
+                            {{ persona.nombre }} {{ persona.apellido }}
+                        </strong>
+                    </div>
+                </div>
+                }
+
+                @if (persona.rol_equipo === 'subguia') {
+                <div class="lider">
+                    <span class="lider-icon subguia">◆</span>
+                    <div>
+                        <small>SUBGUÍA</small>
+                        <strong>
+                            {{ persona.nombre }} {{ persona.apellido }}
+                        </strong>
+                    </div>
+                </div>
+                }
+                }
+            </div>
+
+            <div class="integrantes-lista">
+                <div class="lista-header">
+                    <span>Integrantes</span>
+                    <span>{{ equipo.integrantes.length }}</span>
+                </div>
+
+                @for (
+                persona of equipo.integrantes;
+                track persona.id
+                ) {
+                <div class="integrante-item">
+                    <div class="avatar">
+                        {{ persona.nombre.charAt(0) }}{{ persona.apellido.charAt(0) }}
+                    </div>
+
+                    <div class="integrante-info">
+                        <strong>
+                            {{ persona.nombre }} {{ persona.apellido }}
+                        </strong>
+                        <small>{{ persona.rol_equipo || 'Integrante' }}</small>
+                    </div>
+
+                    <div class="acciones-integrante">
+
+                        <button type="button" class="btn-icon" title="Administrar integrante"
+                            (click)="administrarIntegrante(persona); $event.stopPropagation()">
+                            <svg lucideEllipsis></svg>
+                        </button>
+
+                        @if (menuAbiertoPara() === persona.id) {
+                        <div class="menu-integrante" [class.menu-arriba]="true">
+                            <button type="button" (click)="cambiarRol(persona)">
+                                <svg lucideShieldCheck></svg>
+                                <span>Cambiar rol</span>
+                            </button>
+
+                            <button type="button" (click)="cambiarEquipo(persona)">
+                                <svg lucideUsers></svg>
+                                <span>Cambiar de equipo</span>
+                            </button>
+                        </div>
+                        }
+
+                    </div>
+                </div>
+                } @empty {
+                <p class="lista-vacia">
+                    Todavía no hay integrantes asignados.
+                </p>
+                }
+            </div>
+
+        </article>
+        } @empty {
+        <div class="empty-state">
+            <h3> Todavía no hay equipos </h3>
+            <p>Creá el primer equipo para organizar tu rama.</p>
+        </div>
+        }
+    </div>
+
+    @if (integrantesSinEquipo().length > 0) {
+    <section class="sin-equipo">
+        <header>
+            <div>
+                <h2>Sin equipo</h2>
+                <p>Integrantes que todavía no fueron asignados.</p>
+            </div>
+
+            <span class="contador">
+                {{ integrantesSinEquipo().length }}
+            </span>
+        </header>
+
+        @for (
+        persona of integrantesSinEquipo();
+        track persona.id
+        ) {
+        <div class="integrante-item">
+            <div class="avatar">
+                {{ persona.nombre.charAt(0) }}{{ persona.apellido.charAt(0) }}
+            </div>
+
+            <div class="integrante-info">
+                <strong>
+                    {{ persona.nombre }} {{ persona.apellido }}
+                </strong>
+                <small>Pendiente de asignación</small>
+            </div>
+
+            <button class="btn-secondary" (click)="asignarEquipo(persona)">
+                Asignar
+            </button>
+        </div>
+        }
+    </section>
+    }
+
+    } @else {
+
+    <section class="todos-integrantes">
+        <header>
+            <h2>Integrantes de la rama</h2>
+            <p>Listado completo de personas.</p>
+        </header>
+
+        @for (persona of integrantes(); track persona.id) {
+        <div class="integrante-item">
+            <div class="avatar">
+                {{ persona.nombre.charAt(0) }}{{ persona.apellido.charAt(0) }}
+            </div>
+
+            <div class="integrante-info">
+                <strong>
+                    {{ persona.nombre }} {{ persona.apellido }}
+                </strong>
+                <small>
+                    @if (persona.equipo_id) {
+                    {{ nombreEquipo(persona.equipo_id) }}
+                    · {{ persona.rol_equipo || 'Integrante' }}
+                    } @else {
+                    Sin equipo
+                    }
+                </small>
+            </div>
+
+            <button class="btn-icon" title="Administrar integrante" (click)="administrarIntegrante(persona)">
+                <svg lucideEllipsis></svg>
+            </button>
+        </div>
+        } @empty {
+        <p>Todavía no hay integrantes registrados en esta rama.</p>
+        }
+    </section>
+
+    }
+    }
+</section>
+
+
+@if (modalAsignarRol() && integranteSeleccionado()) {
+<app-asignar-rol [integrante]="integranteSeleccionado()!"
+    [integrantesEquipo]="equipos().find(e => e.id === integranteSeleccionado()!.equipo_id)?.integrantes ?? []"
+    (actualizado)="actualizarIntegrante($event)" (cerrar)="modalAsignarRol.set(false)" />
+}
+
+@if (modalAsignarEquipo() && integranteSeleccionado()) {
+<app-equipo-form [integrante]="integranteSeleccionado()!" [equipos]="equipos()"
+    (actualizado)="actualizarIntegrante($event)" (cerrar)="modalAsignarEquipo.set(false)" />
+}
+
+@if (modalCrearEquipo() && rama()) {
+<app-crear-equipo-form [equipo]="equipoEditando()" [ramaId]="rama()!.id" (creado)="agregarEquipo($event)"
+    (cerrar)="modalCrearEquipo.set(false)" />
+}

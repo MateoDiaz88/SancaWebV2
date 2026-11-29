@@ -1,10 +1,10 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Rama, Usuario } from '../../entitys/usuario.interface';
-import { Pago, PAGOS_MOCK } from '../../shared/utils/cuotas.mock';
+import { NombreRama, Usuario } from '../../entitys/usuario.interface';
 import { LucideCheck, LucideX } from '@lucide/angular';
 import { CuotasService } from '../../services/cuotas-service/cuotas-service';
 import { Cuota, CuotasConfig } from '../../entitys/cuotas.interface';
 import { NotificacionService } from '../../services/notificacion-service/notificacion-service';
+import { FormsModule } from '@angular/forms';
 
 
 const MESES = [
@@ -17,7 +17,7 @@ const MESES = [
 
 @Component({
   selector: 'app-cuotas',
-  imports: [LucideCheck, LucideX],
+  imports: [LucideCheck, LucideX, FormsModule],
   templateUrl: './cuotas.html',
   styleUrl: './cuotas.css',
 })
@@ -29,9 +29,12 @@ export class Cuotas {
 
 
   cuotas = signal<Cuota[]>([]);
+  montoEditado = signal(0);
+
 
   config = signal<CuotasConfig[]>([]);
   cargando = signal(true);
+  updating = signal(false);
   error = signal('');
   usuarios = input.required<Usuario[]>();
 
@@ -41,20 +44,26 @@ export class Cuotas {
   anio = signal(this.hoy.getFullYear());
   anios = [this.hoy.getFullYear() - 1, this.hoy.getFullYear()];
   busqueda = signal('');
-  rama = signal<Rama | ''>('');
+  rama = signal<NombreRama | ''>('');
   estado = signal<'todos' | 'aldia' | 'deuda'>('todos');
 
 
   constructor() {
+
     // la config se trae una vez
     this.cuotasService.listarConfig() // funcion del servicio de las cuotas que traer la configuracion de las cuotas(el monto)
-      .then(c => this.config.set(c))
+      .then(c => {
+        console.log(c);
+        this.config.set(c)
+        this.montoEditado.set(this.montoAnual())
+      })
       .catch(() => this.error.set('No se pudo cargar la configuración.'));
 
     // las cuotas se traen al abrir y cada vez que cambia el año
-    effect(() => {
-      this.cargarCuotas(this.anio());
+    effect(async () => {
+      await this.cargarCuotas(this.anio());
     });
+
   }
 
 
@@ -70,9 +79,18 @@ export class Cuotas {
 
 
   // --- Monto del año elegido ---
-  montoAnual = computed(
-    () => this.config().find(c => c.year === this.anio())?.amount ?? 0,
-  );
+  montoAnual = computed(() => {
+    const year = this.anio();
+    const hoy = new Date().toISOString().split('T')[0];
+
+    const configuracion = this.config()
+      .filter(c => c.year === year && c.vigente_desde <= hoy)
+      .sort((a, b) =>
+        b.vigente_desde.localeCompare(a.vigente_desde)
+      );
+
+    return configuracion[0]?.amount ?? 0;
+  });
   sinConfig = computed(() => !this.config().some(c => c.year === this.anio()));
 
   async cargarCuotas(year: number) {
@@ -193,6 +211,33 @@ export class Cuotas {
       this.cuotas.set(anterior);
       this.notificacionesService.error("No se pudo guardar el cambio. Intente de nuevo.");
       this.error.set('No se pudo guardar el cambio. Intentá de nuevo.');
+    }
+  }
+
+  async cambiarConfig(amount: number) {
+    if (!Number.isFinite(amount) || amount <= 0) {
+      this.notificacionesService.error('Ingresá un importe válido.');
+      return;
+    }
+
+    try {
+      const nuevaConfig = await this.cuotasService.agregarConfig(
+        amount,
+        this.anio()
+      );
+
+      this.config.update(lista => [...lista, nuevaConfig]);
+
+      this.montoEditado.set(this.montoAnual());
+
+      this.notificacionesService.exito(
+        '¡Importe actualizado!',
+        'El nuevo precio se guardó correctamente.'
+      );
+
+    } catch (error) {
+      console.error(error);
+      this.notificacionesService.error('No se pudo actualizar el importe.');
     }
   }
 }

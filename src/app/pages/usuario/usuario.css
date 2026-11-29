@@ -102,6 +102,12 @@
     padding-top: 16px;
 }
 
+.btn-mi-rama{
+    
+    img{
+        width: 20px;
+    }
+}
 
 
 .logout,
@@ -130,6 +136,11 @@
 .home a {
     text-decoration: none;
     color: #fff;
+}
+
+.content{
+    padding: 36px 40px;
+    width: 100%;
 }
 
 
@@ -187,6 +198,7 @@
 .card-resumen {
     display: flex;
     flex-direction: column;
+    align-items: center;    
     width: 50%;
     min-height: 145px;
     padding: 22px;
@@ -276,7 +288,7 @@
 .event-container {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 30px;
     margin-top: 22px;
     flex: 1;
 
@@ -361,6 +373,13 @@
         width: 20px;
         height: 20px;
         color: #795365;
+    }
+}
+
+.sin-cuota{
+    flex: 1;
+    strong {
+        font-size: 1.5rem;
     }
 }
 

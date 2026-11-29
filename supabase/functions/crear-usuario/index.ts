@@ -43,6 +43,23 @@ Deno.serve(async (req) => {
   const rama = d.rol === 'admin' ? null : d.rama;
   if (d.rol !== 'admin' && !RAMAS.includes(rama)) return responder({ error: 'Seleccioná una rama.' }, 400);
 
+
+  let ramaId: string | null = null;
+
+  if (rama) {
+    const { data: ramaDB, error: errorRama } = await admin
+      .from('ramas')
+      .select('id, nombre')
+      .ilike('nombre', rama)
+      .single();
+
+    if (errorRama || !ramaDB) {
+      return responder({ error: 'No se encontró la rama seleccionada.' }, 400);
+    }
+
+    ramaId = ramaDB.id;
+  }
+
   // ↓ NUEVO
   const hoy = new Date().toISOString().split('T')[0];
   const fechaIngreso = d.fechaIngreso || hoy;
@@ -74,9 +91,10 @@ Deno.serve(async (req) => {
       fecha_nacimiento: d.fechaNacimiento,
       rol: d.rol,
       rama,
+      rama_id: ramaId,
       fecha_ingreso: fechaIngreso,        // ← NUEVO
     })
-    .select('id, dni, nombre, apellido, email, fecha_nacimiento, rol, rama, fecha_ingreso, activo')
+    .select('id, dni, nombre, apellido, email, fecha_nacimiento, rol, rama,rama_id, fecha_ingreso, activo')
     .single();
 
   if (errPerfil) {
@@ -95,6 +113,8 @@ Deno.serve(async (req) => {
     fechaNacimiento: perfil.fecha_nacimiento,
     rol: perfil.rol,
     rama: perfil.rama,
+    ramaId: perfil.rama_id,
+
     fechaIngreso: perfil.fecha_ingreso,
     activo: perfil.activo,
   });

@@ -73,6 +73,91 @@
     font-weight: 500;
 }
 
+.head-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.config-mount {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    height: 46px;
+    background: #F4F1EA;
+    border: 1px solid #DED8CC;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+    border-color: #8B4656;
+    box-shadow: 0 0 0 3px rgba(139, 70, 86, 0.10);
+    background: #FAF8F4;
+}
+
+.currency {
+    color: #8B4656;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.input-monto {
+    width: 105px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #342D2E;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Quitar flechas del input number */
+.input-monto::-webkit-inner-spin-button,
+.input-monto::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.input-monto {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.btn-change-amount {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 12px;
+    background: #7B3545;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-change-amount:hover {
+    background: #642938;
+    transform: translateY(-2px);
+}
+
+.btn-change-amount:active {
+    transform: scale(0.95);
+}
+
+.btn-change-amount svg {
+    width: 19px;
+    height: 19px;
+}
+
 .filtros {
     display: flex;
     gap: 12px;

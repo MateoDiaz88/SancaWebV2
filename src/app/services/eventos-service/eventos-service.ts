@@ -57,7 +57,6 @@ export class EventosService {
   ): Promise<Evento | null> {
 
     const hoy = new Date().toISOString().split('T')[0];
-    console.log("EJECUTANDO FUNCION")
 
     let query = this.client
       .from('eventos')

@@ -14,34 +14,29 @@
             <a routerLink="/contacto">Contactanos</a>
         </div>
 
-        @if(!auth.usuarioLogueado()){
+
+        @if (!auth.cargandoAuth()) {
+
+        @if (!auth.usuarioLogueado()) {
         <div class="btns">
             <a routerLink="/login">Soy de Sanca!</a>
         </div>
-        }
-
-        @if (!auth.cargandoAuth()) {
-        @if (auth.usuarioLogueado()) {
-        <a routerLink="/perfil">Mi perfil</a>
-
-        @if (auth.rol() === 'protagonista') {
-        <a routerLink="/cuotas">Mis cuotas</a>
-        }
-
-        @if (auth.rol() === 'educador') {
-        <a routerLink="/educador">Mi sección</a>
-        }
+        } @else {
 
         @if (auth.rol() === 'admin') {
-            <div class="btns">
-                <a routerLink="/admin">Administración</a>
-            </div>
+        <div class="btns">
+            <a routerLink="/admin">Administración</a>
+        </div>
+        } @else {
+        <div class="btns">
+            <a routerLink="/app">Mi perfil</a>
+        </div>
         }
 
         }
         }
 
-     
+
     </div>
 
 </nav>

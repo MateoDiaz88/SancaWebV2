@@ -29,7 +29,7 @@ export class App{
 
   mostrarNav = computed(() => {
   const u = this.url();
-  return !u.startsWith('/admin') && !u.startsWith('/login') && !u.startsWith("/inicio");
+  return !u.startsWith('/admin') && !u.startsWith('/login') && !u.startsWith("/app");
 });
 
 

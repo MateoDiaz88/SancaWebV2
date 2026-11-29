@@ -1,5 +1,5 @@
 // entitys/evento.interface.ts
-import { Rama } from './usuario.interface';
+import { NombreRama } from './usuario.interface';
 
 export type TipoEvento = 'reunion' | 'salida' | 'campamento' | 'otro';
 
@@ -9,7 +9,7 @@ export interface Evento {
     descripcion: string | null;
     tipo: TipoEvento;
     lugar: string | null;
-    rama: Rama | null;      // null = todas las ramas
+    rama: NombreRama | null;      // null = todas las ramas
     fecha: string;          // 'YYYY-MM-DD'
     creado_por: string;
     fechaFin: string;       // 'YYYY-MM-DD'
@@ -23,6 +23,6 @@ export interface EventoForm {
     fechaFin: string;
     hora: string | null;
     lugar: string | null;
-    rama: Rama | null;
+    rama: NombreRama | null;
     descripcion: string | null;
 }

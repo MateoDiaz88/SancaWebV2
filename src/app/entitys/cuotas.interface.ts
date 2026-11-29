@@ -9,7 +9,9 @@ export interface Cuota {
 }
 
 export interface CuotasConfig {
-    id: string;
+    id: number;
     year: number;
-    amount: number;           // valor de la cuota mensual de ese año
+    amount: number;
+    vigente_desde: string;
 }
+export type EstadoCuota = 'pagada' | 'pendiente' | 'vencida' | 'sin-cargar';

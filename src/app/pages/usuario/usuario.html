@@ -10,13 +10,22 @@
                 <svg lucideHouse></svg> Inicio
             </button>
 
+            @if(authService.rol() !=="educador"){
             <button [class.active]="seccion() === 'cuotas'" (click)="seccion.set('cuotas')">
                 <svg lucideWallet></svg> Mis cuotas
             </button>
+            }
 
             <button [class.active]="seccion() === 'calendario'" (click)="seccion.set('calendario')">
                 <svg lucideCalendar></svg> Calendario
             </button>
+
+            @if(authService.rol() === "educador"){
+            <button [class.active]="seccion() === 'mi-rama'" (click)="seccion.set('mi-rama')" class="btn-mi-rama">
+                <img [src]="getImage()" alt="image-rama">
+                Rama {{authService.rama()}}</button>
+            }
+
 
         </nav>
 
@@ -28,6 +37,8 @@
     </aside>
 
     <main class="content">
+        @if(seccion() === 'inicio'){
+
         <div class="bienvenida">
             <div class="bienvenida-head">
 
@@ -69,6 +80,12 @@
                         <span>Próxima cuota a pagar</span>
                     </div>
 
+                    @if(authService.rol() === "educador"){
+                    <div class="sin-cuota">
+                        <strong> - </strong>
+                    </div>
+                    }@else {
+
                     @if (proxCuota(); as cuota) {
                     <div class="cuota-info">
                         <div class="cuota-periodo">
@@ -97,10 +114,24 @@
                         <p>¡Estás al día con tus cuotas!</p>
                     </div>
                     }
+                    }
                 </article>
             </div>
 
             <app-avisos></app-avisos>
         </div>
+        }
+
+        @if(seccion() === "calendario"){
+        <app-calendario></app-calendario>
+        }
+
+        @if(seccion() === "cuotas"){
+        <app-mis-cuotas></app-mis-cuotas>
+        }
+
+        @if(seccion() === "mi-rama"){
+            <app-mi-rama></app-mi-rama>
+        }
     </main>
 </div>

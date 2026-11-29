@@ -9,12 +9,15 @@ import { EventosService } from '../../services/eventos-service/eventos-service';
 import { Router } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { Avisos } from '../../components/avisos/avisos';
+import { Calendario } from '../../components/calendario/calendario';
+import { MisCuotas } from '../../components/mis-cuotas/mis-cuotas';
+import { MiRama } from '../../components/mi-rama/mi-rama';
 
 
 
 @Component({
   selector: 'app-usuario',
-  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, NgClass, LucideCalendar, LucideDollarSign, Avisos],
+  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, NgClass, LucideCalendar, LucideDollarSign, Avisos, Calendario, MisCuotas, MiRama],
   templateUrl: './usuario.html',
   styleUrl: './usuario.css',
 })
@@ -32,17 +35,17 @@ export class Usuario implements OnInit {
   proxCuota = signal<Cuota | null>(null)
 
   // BANDERAS
-  seccion = signal<"calendario" | "inicio" | "cuotas">("inicio")
+  seccion = signal<"calendario" | "inicio" | "cuotas" | "mi-rama">("inicio")
   cargando = signal(true);
   error = signal("");
 
   // VARIABLES
   mesProxEvento = signal<string>("");
   numeroProxEvento = signal<string>("");
-  importeActual =signal<number | null>(null);
+  importeActual = signal<number | null>(null);
 
 
-  
+
   meses = [
     'Enero', 'Febrero', 'Marzo', 'Abril',
     'Mayo', 'Junio', 'Julio', 'Agosto',
@@ -64,7 +67,6 @@ export class Usuario implements OnInit {
       const rol = this.authService.rol();
 
       const configuracion = await this.cuotaService.obtenerConfiguracionCuota();
-      console.log("COnfiguracion de la cuota: ", configuracion)
       this.importeActual.set(configuracion?.amount ?? null);
 
 
@@ -136,13 +138,18 @@ export class Usuario implements OnInit {
 
   }
 
-   formatearImporte(importe: number | null): string {
-  if (importe === null) return 'Sin importe asignado';
+  formatearImporte(importe: number | null): string {
+    if (importe === null) return 'Sin importe asignado';
 
-  return importe.toLocaleString('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0
-  });
-}
+    return importe.toLocaleString('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      maximumFractionDigits: 0
+    });
+  }
+
+  getImage(){
+    const rama = this.authService.rama();
+    return `assets/img/ramas/${rama}.png`;
+  }
 }

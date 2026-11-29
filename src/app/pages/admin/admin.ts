@@ -9,11 +9,12 @@ import { UsuariosService } from '../../services/usuarios-service/usuarios-servic
 import { AuthService } from '../../services/auth-service/auth-service';
 import { Calendario } from '../../components/calendario/calendario';
 import { Avisos } from '../../components/avisos/avisos';
+import { RamaService } from '../../services/rama-service/rama-service';
 
 
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule,LucideMegaphone,LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos],
+  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -22,6 +23,7 @@ export class Admin implements OnInit {
   private router = inject(Router);
   private usuariosService = inject(UsuariosService);
   private authService = inject(AuthService);
+  private ramaService = inject(RamaService)
   usuarios = signal<Usuario[]>([])
 
   usuarioADesactivar = signal<Usuario | null>(null);
@@ -35,7 +37,7 @@ export class Admin implements OnInit {
   // Es decir que es reactiva. Angular sabe exactamente en que parte del codigo o de la plantilla se usa esta señal.
   // en este caso la uso para navegar por el panel, cuando el usuario toca una opcion en el sidebar, automaticamente cambia el valor del signal y me lleva a la pantalla correspondiente 
   seccion = signal<'usuarios' | 'form' | "cuotas" | "calendario" | "avisos">('usuarios');
-  
+
   usuarioEditando = signal<Usuario | null>(null);
   guardando = signal(false);
   busqueda = signal('');
@@ -134,8 +136,11 @@ export class Admin implements OnInit {
 
       } else {
         const nuevo = await this.usuariosService.crear(datos);
+
         this.usuarios.update(lista =>
-          [...lista, nuevo].sort((a, b) => a.apellido.localeCompare(b.apellido, 'es')),
+          [...lista, nuevo].sort((a, b) =>
+            a.apellido.localeCompare(b.apellido, 'es')
+          )
         );
       }
 
@@ -154,25 +159,25 @@ export class Admin implements OnInit {
       await this.authService.logout();
       await this.router.navigate(['/login']);
     } catch (error) {
-      
+
       this.error.set('No se pudo cerrar la sesión.');
-    } finally{
+    } finally {
       this.cargando.set(false)
     }
   }
 
 
-  async cargarUsuarios(){
-    try{
+  async cargarUsuarios() {
+    try {
       this.cargando.set(true);
       const usuarios = await this.usuariosService.cargarUsuarios()
       this.usuarios.set(usuarios);
-    } catch (error){
+    } catch (error) {
       console.error(error);
-    } finally{
+    } finally {
       this.cargando.set(false);
 
     }
-  
+
   }
 }

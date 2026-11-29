@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { Rama, Usuario } from '../../entitys/usuario.interface';
+import { NombreRama, Usuario } from '../../entitys/usuario.interface';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { calcularEdad, ramaPorEdad } from '../../shared/utils/fechas';
 
-export type UsuarioFormValue = Omit<Usuario, 'id' | 'activo'> & { password?: string };
+export type UsuarioFormValue = Omit<Usuario, 'id' | 'activo' | "ramaId"> & { password?: string };
 
-export const RAMAS: { value: Rama; label: string }[] = [
+export const RAMAS: { value: NombreRama; label: string }[] = [
   { value: 'manada', label: 'Manada' },
   { value: 'unidad', label: 'Unidad' },
   { value: 'caminantes', label: 'Caminantes' },
@@ -53,7 +53,7 @@ export class UsuarioForm {
     fechaNacimiento: ['', [Validators.required, this.fechaValida]],
     fechaIngreso: [this.hoy, Validators.required],
     rol: ['protagonista' as Usuario['rol'], Validators.required],
-    rama: [null as Rama | null],
+    rama: [null as NombreRama | null],
     password: [''],
   });
 

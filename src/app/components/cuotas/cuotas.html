@@ -3,9 +3,35 @@
         <h1>Cuotas</h1>
         <p>Controlá los pagos de cada protagonista, de marzo a diciembre.</p>
     </div>
-    <select class="select-anio" [value]="anio()" (change)="anio.set(+$any($event.target).value)">
-        @for (a of anios; track a) { <option [value]="a">{{ a }}</option> }
-    </select>
+
+    <div class="head-actions">
+        <div class="config-mount">
+            <div class="input-wrapper">
+                <span class="currency">$</span>
+
+                <input type="number" name="amount-config" [ngModel]="montoEditado()"
+                    (ngModelChange)="montoEditado.set(+$event)" class="input-monto">
+            </div>
+
+            @if (montoEditado() !== montoAnual()) {
+            <button type="button" (click)="cambiarConfig(montoEditado())" class="btn-change-amount"
+                title="Guardar importe">
+                @if(updating()){
+                    <div class="spinner"></div>
+                } @else{
+                    <svg lucideCheck></svg>
+                }
+            </button>
+            }
+        </div>
+
+        <select class="select-anio" [value]="anio()" (change)="anio.set(+$any($event.target).value)">
+            @for (a of anios; track a) {
+            <option [value]="a">{{ a }}</option>
+            }
+        </select>
+    </div>
+
 </header>
 
 <section class="stats">
@@ -65,7 +91,8 @@
 
                     @for (m of meses; track m.n) {
                     <td>
-                        <button class="cuota" [class]="'cuota ' + estadoCuota(u.id, m.n)" [disabled] = "estadoCuota(u.id, m.n) === 'sin'"
+                        <button class="cuota" [class]="'cuota ' + estadoCuota(u.id, m.n)"
+                            [disabled]="estadoCuota(u.id, m.n) === 'sin'"
                             [title]="m.label + ': ' + estadoCuota(u.id, m.n)" (click)="toggle(u.id, m.n)">
                             @switch (estadoCuota(u.id, m.n)) {
                             @case ('pagada') { <svg lucideCheck></svg> }
