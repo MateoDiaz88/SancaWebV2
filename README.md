@@ -1,59 +1,247 @@
 # SancaWeb
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.27.
+Sitio web del Grupo Scout San Cayetano. Tiene una portada pública con la información del grupo y un panel privado según el rol: los **protagonistas** ven sus cuotas, el calendario con los cumpleaños de su rama y confirman si van a cada evento; los **educadores** arman los equipos de su rama y ven quién confirmó asistencia; el **admin** da de alta usuarios, cobra cuotas, carga eventos y publica avisos.
 
-## Development server
+Hecho con Angular 21 y Supabase (base de datos PostgreSQL, autenticación y Edge Functions).
 
-To start a local development server, run:
+Publicado en Vercel: https://sanca-web-v2.vercel.app
 
-```bash
-ng serve
+## Modelo ambiental
+
+### Propósito del sistema
+
+Centralizar la organización del grupo scout: que cada familia sepa qué cuotas debe y cuándo es la próxima actividad, que los educadores tengan a mano a los integrantes de su rama y la asistencia a cada evento, y que el admin gestione usuarios, cuotas, calendario y avisos desde un solo lugar.
+
+### Actores externos
+
+| Actor | Qué le da o qué recibe del sistema |
+|---|---|
+| Visitante | Ve la portada (quiénes somos, ramas, contacto) e inicia sesión. |
+| Protagonista | Ve su inicio, sus cuotas, el calendario de su rama con los cumpleaños, confirma asistencia, recibe notificaciones y edita su perfil. |
+| Educador | Ve el calendario y la lista de asistencia de su rama, y arma los equipos de su rama (guía, subguía, integrantes). |
+| Admin | Registra y desactiva usuarios, cobra cuotas y fija el monto, carga eventos y publica avisos. |
+| Supabase Auth | Guarda las cuentas (correo y contraseña) y entrega la sesión (tokens JWT). |
+| Supabase Database (PostgreSQL) | Guarda perfiles, ramas, equipos, cuotas, eventos, avisos y asistencias, con permisos por fila (RLS). |
+| Supabase Edge Functions | Hacen en el servidor lo que necesita la clave de servicio: login por DNI, crear usuarios y actualizar el perfil propio. |
+| Vercel | Sirve la aplicación compilada. |
+
+### Lista de eventos
+
+| N.º | Evento | Actor | Respuesta del sistema |
+|---|---|---|---|
+| 1 | Un usuario inicia sesión con DNI y contraseña | Protagonista, educador, admin | `login-dni` busca el correo por DNI (solo activos), inicia sesión en Auth y devuelve la sesión; Angular carga el perfil y lo manda a `/admin` o `/app` según el rol. |
+| 2 | El admin registra un usuario | Admin | El formulario sugiere la rama según la edad. `crear-usuario` valida los datos, crea la cuenta en Auth y el perfil; si el perfil falla, borra la cuenta para no dejarla a medias. |
+| 3 | El admin desactiva un usuario | Admin | Marca el perfil como inactivo (baja lógica): ya no puede entrar y sale de las listas. |
+| 4 | El admin fija el monto de la cuota | Admin | Guarda un nuevo registro en `cuotas_config` con la fecha desde la que rige. |
+| 5 | El admin marca una cuota como paga o impaga | Admin | Cambia la tabla al instante y guarda en la base; si falla, vuelve atrás. |
+| 6 | El protagonista revisa sus cuotas | Protagonista | Muestra los meses del año (marzo a diciembre) como pagada, pendiente o vencida, primero lo que debe. |
+| 7 | El admin crea, edita o borra un evento | Admin | Guarda el evento (reunión, salida, campamento u otro) para una rama o para todo el grupo. |
+| 8 | El protagonista confirma si va a un evento | Protagonista | `responder_asistencia` valida que el evento sea de su rama y no haya terminado, y guarda "voy" o "no voy" (si ya había respondido, lo pisa). |
+| 9 | El educador o el admin ven la asistencia | Educador, admin | `asistencia_evento` devuelve todos los protagonistas que corresponden, hayan respondido o no. |
+| 10 | El admin publica o borra un aviso | Admin | Guarda el aviso para todo el grupo o para una rama, marcado como importante o no. |
+| 11 | El protagonista abre la campanita | Protagonista | Junta avisos, próximos eventos, cumpleaños de la rama y cuotas, y marca como nuevas las posteriores a la última vez que la abrió. |
+| 12 | El protagonista edita su perfil | Protagonista | `actualizar-mi-perfil` cambia nombre, apellido, correo o contraseña; para cambiar correo o contraseña pide la contraseña actual. |
+| 13 | El educador arma los equipos de su rama | Educador | Crea, edita o borra equipos y asigna integrantes con su rol (guía, subguía, integrante). |
+
+### Entorno de desarrollo
+
+Node.js con npm 11, Angular CLI 21, TypeScript 5.9, Visual Studio Code, Git y GitHub, Windows 11. El backend es Supabase (no hay servidor propio): el proyecto se administra desde el panel web de Supabase. En producción corre en Vercel.
+
+## Estructura del proyecto
+
+```
+SancaWebV2/
+├── angular.json, package.json, tsconfig*.json
+├── public/                     ← favicon
+├── src/
+│   ├── index.html, main.ts, styles.css
+│   ├── environments/           ← URL y clave pública (anon) de Supabase
+│   ├── assets/img/             ← logos, fotos y escudos de las ramas
+│   └── app/
+│       ├── app.routes.ts       ← rutas: "", login, admin (adminGuard), app (authGuard)
+│       ├── app.config.ts       ← router y carga de la sesión antes de arrancar (provideAppInitializer)
+│       ├── pages/              ← una carpeta por pantalla
+│       │   ├── home/           ← portada pública
+│       │   ├── login/          ← ingreso con DNI y contraseña
+│       │   ├── admin/          ← panel del admin: usuarios, alta, cuotas, calendario, avisos
+│       │   └── usuario/        ← panel de protagonistas y educadores
+│       ├── components/         ← partes que usan las páginas
+│       │   ├── nav-bar/        ← barra superior (cambia según haya sesión y rol)
+│       │   ├── usuario-form/   ← alta y edición de usuarios
+│       │   ├── cuotas/         ← tabla de cuotas del admin (todos los protagonistas)
+│       │   ├── mis-cuotas/     ← cuotas del protagonista logueado
+│       │   ├── calendario/     ← calendario mensual, eventos, cumpleaños y asistencia
+│       │   ├── avisos/         ← lista y alta de avisos
+│       │   ├── notificaciones/ ← campanita con avisos, eventos, cumples y cuotas
+│       │   ├── mi-perfil/      ← el protagonista edita sus datos
+│       │   ├── mi-rama/        ← equipos de la rama (educador)
+│       │   └── equipo-form/, crear-equipo-form/, asignar-rol/  ← modales de mi-rama
+│       ├── services/           ← todo lo que habla con Supabase; los componentes llaman a estos
+│       │   ├── supabase-service/   ← crea el cliente de Supabase una sola vez
+│       │   ├── auth-service/       ← login, logout y datos del usuario logueado (signals)
+│       │   ├── usuarios-service/   ← usuarios, mi perfil y cumpleaños de la rama
+│       │   ├── cuotas-service/     ← cuotas y monto
+│       │   ├── eventos-service/    ← eventos y asistencia
+│       │   ├── avisos-services/    ← avisos
+│       │   ├── rama-service/       ← ramas y equipos
+│       │   ├── loading-service/    ← pantalla de carga
+│       │   └── notificacion-service/ ← modal de éxito, error, advertencia o información
+│       ├── guard/              ← authGuard (hay sesión) y adminGuard (rol admin)
+│       ├── entitys/            ← interfaces de TypeScript (Usuario, Evento, Cuota, Aviso, Rama...)
+│       └── shared/             ← spinner, modal de notificación y utilidades de fechas
+└── supabase/
+    ├── config.toml
+    ├── functions/              ← Edge Functions (Deno)
+    │   ├── login-dni/
+    │   ├── crear-usuario/
+    │   └── actualizar-mi-perfil/
+    └── sql/                    ← funciones de Postgres que hay que correr en el SQL Editor
+        ├── asistencias.sql
+        └── cumples_de_mi_rama.sql
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Los componentes no llaman a Supabase directamente: todo pasa por los servicios de `services/`, así la lógica de datos está en un solo lugar. Las páginas se cargan bajo demanda (`loadComponent`), así la portada no descarga el código del panel de admin.
 
-## Code scaffolding
+## Librerías
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Librería | Para qué la usamos |
+|---|---|
+| Angular 21 (core, router, forms) | Componentes standalone, rutas con guards, formularios reactivos y signals para el estado. |
+| @supabase/supabase-js | Cliente de Supabase: consultas a las tablas, llamadas a funciones (`rpc`), Edge Functions y sesión. |
+| @lucide/angular | Íconos. |
+| RxJS | Lo usa Angular por dentro. |
+| Vitest + jsdom | Tests unitarios (`ng test`). |
+| Prettier | Formato del código. |
 
-```bash
-ng generate component component-name
+## Cómo ejecutarlo
+
+```
+npm install
+npx ng serve
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abrir http://localhost:4200. Para compilar la versión de producción: `npx ng build` (queda en `dist/sanca-web`).
 
-```bash
-ng generate --help
+La URL y la clave pública (anon) de Supabase están en `src/environments/`. La clave anon es pública a propósito: lo que protege los datos son las políticas RLS y las funciones del servidor, no esa clave. La clave de servicio (`service_role`) solo existe dentro de las Edge Functions, como variable de entorno de Supabase, y nunca se sube al repo.
+
+### Supabase
+
+Las tablas (`perfiles`, `ramas`, `equipos`, `cuotas`, `cuotas_config`, `eventos`, `avisos`) y sus políticas RLS se crearon desde el panel de Supabase. Además hay que:
+
+1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql` y de `supabase/sql/cumples_de_mi_rama.sql` (una vez cada uno).
+2. Subir las tres Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las otras dos validan el token ellas mismas con `auth.getUser()`.
+
+Si una función o un SQL no está creado, la página devuelve un 404 o un error de "function not found": no es un problema del código sino que falta crearlo en Supabase.
+
+### Vercel
+
+- Framework: Angular. Build Command: `npm run build`. El resultado queda en `dist/sanca-web/browser`.
+
+## Seguridad
+
+- **Login por DNI**: Supabase Auth solo sabe de correos. La función `login-dni` traduce DNI a correo en el servidor (con la clave de servicio), así el navegador nunca puede listar los correos de los demás. Ante cualquier error responde siempre "Credenciales incorrectas", para no revelar qué DNI existen.
+- **Crear usuarios**: lo hace `crear-usuario` en el servidor, que primero comprueba con el token que quien llama sea admin. Si falla al guardar el perfil, borra la cuenta recién creada.
+- **Mi perfil**: el id del usuario sale del token, no de lo que manda el navegador, así nadie puede editar el perfil de otro. El correo vive en dos lugares (Auth y `perfiles`); si el segundo guardado falla, el primero se revierte para que no queden distintos.
+- **Asistencias**: la tabla tiene RLS activado y ninguna política, o sea que desde el navegador no se puede leer ni escribir directo. Todo pasa por funciones `security definer` que validan con `auth.uid()` quién llama y qué puede hacer.
+- **Cumpleaños**: RLS filtra filas, no columnas. Para que un protagonista vea el cumpleaños de sus compañeros sin ver su DNI, correo ni año de nacimiento, `cumples_de_mi_rama` devuelve solo nombre, apellido, mes y día.
+- **Guards**: `authGuard` y `adminGuard` cuidan las pantallas, pero la seguridad real está en Supabase (RLS y funciones); los guards solo evitan mostrar una pantalla que igual no podría cargar datos.
+
+## Experiencia de uso
+
+- **Panel por rol**: el mismo panel `/app` muestra secciones distintas según el rol (el educador ve "Mi rama" y no ve cuotas; el protagonista ve "Mi perfil").
+- **Inicio**: saludo, próximo evento, próxima cuota a pagar con el monto vigente y los últimos avisos.
+- **Calendario**: grilla de 6 semanas; los eventos de varios días aparecen en cada día. Los cumpleaños se repiten todos los años y los del 29/2 se festejan el 28/2 los años no bisiestos. Si la función de cumpleaños no existe todavía, el calendario sigue andando sin ellos.
+- **Cambios al instante**: al marcar una cuota o responder "voy", la pantalla cambia antes de que conteste la base; si la base falla, vuelve a como estaba y avisa.
+- **Notificaciones**: la campanita marca como nuevas las que aparecieron desde la última vez que se abrió (se guarda por usuario en el navegador) y al tocar una lleva a la sección que corresponde.
+- **Avisos y errores**: un modal con el resultado de cada acción y una pantalla de carga mientras se espera.
+
+## Diagramas
+
+### Arquitectura
+
+```mermaid
+flowchart LR
+    N[Navegador<br>Angular 21] -- páginas --> V[Vercel]
+    N --> P[pages/<br>home, login, admin, usuario]
+    P --> C[components/]
+    P --> S[services/]
+    C --> S
+    S --> SB[supabase-service<br>cliente supabase-js]
+    SB -- select / insert / update --> DB[(PostgreSQL<br>tablas con RLS)]
+    SB -- rpc --> SQL[Funciones SQL<br>asistencias, cumpleaños]
+    SQL --> DB
+    SB -- functions.invoke --> EF[Edge Functions<br>login-dni, crear-usuario,<br>actualizar-mi-perfil]
+    EF -- service_role --> DB
+    EF --> AUTH[Supabase Auth]
+    SB -- sesión --> AUTH
 ```
 
-## Building
+### Inicio de sesión con DNI
 
-To build the project run:
-
-```bash
-ng build
+```mermaid
+sequenceDiagram
+    participant U as Usuario (login)
+    participant A as AuthService
+    participant F as Edge Function login-dni
+    participant DB as perfiles
+    participant AU as Supabase Auth
+    U->>A: DNI y contraseña
+    A->>F: functions.invoke('login-dni')
+    F->>DB: busca el correo de ese DNI (solo activos)
+    DB-->>F: correo
+    F->>AU: signInWithPassword(correo, contraseña)
+    AU-->>F: sesión
+    F-->>A: access_token y refresh_token
+    A->>AU: setSession(tokens)
+    A->>DB: carga rol, rama y nombre del perfil
+    A-->>U: redirige a /admin o /app según el rol
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### Confirmar asistencia
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```mermaid
+sequenceDiagram
+    participant P as Protagonista (calendario)
+    participant E as EventosService
+    participant R as responder_asistencia()
+    participant DB as asistencias
+    P->>E: "Voy"
+    Note over P: el botón cambia al instante
+    E->>R: rpc(p_evento, 'voy')
+    R->>R: valida rol, rama del evento y que no haya terminado
+    R->>DB: inserta o pisa la respuesta
+    R-->>E: ok
+    Note over P: si falla, vuelve a como estaba y muestra el error
 ```
 
-## Running end-to-end tests
+### Datos principales
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+```mermaid
+classDiagram
+    Rama "1" --> "*" Perfil
+    Rama "1" --> "*" Equipo
+    Equipo "1" --> "*" Perfil : integrantes
+    Perfil "1" --> "*" Cuota
+    Perfil "1" --> "*" Asistencia
+    Evento "1" --> "*" Asistencia
+    class Perfil { dni; nombre; apellido; email; fecha_nacimiento; rol; rama; rol_equipo; activo }
+    class Cuota { year; month; paid; paid_at; amount }
+    class Evento { titulo; tipo; fecha; fecha_fin; hora; lugar; rama }
+    class Asistencia { respuesta; actualizado }
+    class Aviso { titulo; texto; rama; importante }
+    class CuotasConfig { year; amount; vigente_desde }
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+`rama` en `Evento` y `Aviso` vale `null` cuando es para todo el grupo. Los roles son `protagonista`, `educador` y `admin`, y las ramas `manada`, `unidad`, `caminantes` y `rover`.
 
-## Additional Resources
+## Resultados y mejoras
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- El sitio cubre los tres roles con un panel propio, con login por DNI y las operaciones delicadas (crear usuarios, cambiar correo o contraseña) del lado del servidor.
+- Desafíos:
+  - Iniciar sesión con DNI cuando Supabase Auth solo acepta correos, sin exponer los correos al navegador.
+  - Mostrar datos de otros integrantes (cumpleaños, asistencia) sin abrir la tabla `perfiles` entera, con funciones SQL que devuelven solo lo necesario.
+  - Mantener el correo igual en Auth y en `perfiles` aunque falle uno de los dos guardados.
+- Pendientes:
+  - Editar un usuario desde el panel de admin todavía no guarda los cambios.
+  - Guardar en `supabase/sql/` el SQL de todas las tablas y políticas, para poder recrear la base desde el repo.
+  - Bajar el tamaño del bundle inicial (hoy supera el presupuesto de 500 kB que marca Angular).
