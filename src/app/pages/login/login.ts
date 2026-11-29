@@ -21,6 +21,7 @@ export class Login {
   cargando = signal(false);
   error = signal('');
 
+  // El DNI se valida acá y se vuelve a validar en login-dni: el servidor nunca confía en el cliente.
   form = this.fb.nonNullable.group({
     dni: ['', [Validators.required, Validators.pattern(/^\d{7,8}$/)]],
     password: ['', Validators.required],
@@ -29,6 +30,7 @@ export class Login {
   get dni() { return this.form.controls.dni; }
   get password() { return this.form.controls.password; }
 
+  // El rol ya fue cargado por AuthService.login(); educadores y protagonistas van al mismo panel.
   private irSegunRol() {
     this.router.navigate([this.authService.rol() === 'admin' ? '/admin' : '/app']);
   }
@@ -46,6 +48,7 @@ export class Login {
       await this.authService.login(dni, password);
       this.irSegunRol();
     } catch {
+      // Mensaje genérico a propósito: no distingue entre DNI inexistente y clave incorrecta.
       this.error.set('DNI o contraseña incorrectos.');
     } finally {
       this.loadingService.ocultar();

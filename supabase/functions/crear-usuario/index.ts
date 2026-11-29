@@ -12,12 +12,15 @@ const responder = (body: unknown, status = 200) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 
+// Estas listas se repiten en el front (usuario-form, avisos, mi-rama): si se agrega
+// un rol o una rama hay que actualizar todos los lugares.
 const ROLES = ['protagonista', 'educador', 'admin'];
 const RAMAS = ['manada', 'unidad', 'caminantes', 'rover'];
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
 
+  // Verify JWT = false en config.toml porque el rol se valida acá abajo con auth.getUser().
   const url = Deno.env.get('SUPABASE_URL')!;
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {

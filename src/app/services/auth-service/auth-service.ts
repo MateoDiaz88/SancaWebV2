@@ -19,11 +19,16 @@ export class AuthService {
   apellido = signal<string | null>(null)
   cargandoAuth = signal(true);
 
+  /**
+   * Supabase Auth solo entiende correos: la Edge Function login-dni busca el email
+   * por DNI en el servidor (con service_role) y devuelve la sesión.
+   */
   async login(dni: string, password: string) {
     const { data, error } = await this.supabase.functions.invoke('login-dni', {
       body: { dni, password },
     });
 
+    // El servidor responde siempre lo mismo para no revelar qué DNI existen.
     if (error || !data?.access_token) {
       throw new Error('Credenciales incorrectas');
     }
@@ -55,6 +60,10 @@ export class AuthService {
     }
   }
 
+  /**
+   * perfiles.id es el mismo uuid del usuario de Auth (ver crear-usuario).
+   * Un perfil inactivo se trata como si no existiera: no puede entrar ni cargar datos.
+   */
   async cargarPerfil() {
     const { data: { user }, error } =
       await this.supabase.auth.getUser();
@@ -84,6 +93,10 @@ export class AuthService {
     this.apellido.set(perfil.apellido);
   }
 
+  /**
+   * app.config.ts la ejecuta antes de arrancar: así los guards ya conocen el rol
+   * y la nav no parpadea con el estado equivocado.
+   */
   async inicializarAuth() {
     this.cargandoAuth.set(true);
 

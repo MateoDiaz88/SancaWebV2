@@ -3,6 +3,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service/auth-service';
 import { NotificacionService } from '../../services/notificacion-service/notificacion-service';
 
+/**
+ * Evita mostrar /app sin una sesión activa.
+ * No es la seguridad real: aunque se salte el guard, Supabase RLS no deja leer datos ajenos.
+ */
 export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const notificacionService = inject(NotificacionService);

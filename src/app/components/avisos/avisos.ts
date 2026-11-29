@@ -82,6 +82,7 @@ export class Avisos {
       await this.avisosServices.crearAviso({
         titulo: this.titulo().trim(),
         texto: this.texto().trim(),
+        // '' del formulario se convierte en null: null = aviso para todo el grupo.
         rama: this.rama() || null,
         importante: this.importante(),
       });
@@ -126,6 +127,7 @@ export class Avisos {
 
     try {
       const rama = this.authService.rama();
+      // El servicio trae los generales (rama null) + los de la rama del usuario.
       const avisos = await this.avisosServices.cargarAvisos(rama);
       this.avisos.set(avisos);
     } catch (error) {

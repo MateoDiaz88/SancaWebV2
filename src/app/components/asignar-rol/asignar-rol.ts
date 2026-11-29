@@ -31,6 +31,7 @@ export class AsignarRol {
 
   integrantesEquipo = input.required<IntegranteRama[]>();
 
+  // Guía y subguía son únicos por equipo: no se puede pisar el rol de otro integrante.
   rolDisponible(rol: 'guia' | 'subguia'): boolean {
     return !this.integrantesEquipo().some(
       integrante =>

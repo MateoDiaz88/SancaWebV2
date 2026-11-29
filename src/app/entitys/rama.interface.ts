@@ -11,6 +11,7 @@ export interface Equipo {
     rama_id: string;
 }
 
+// Guía y subguía son únicos por equipo (validado en AsignarRol.rolDisponible).
 export type RolEquipo = 'integrante' | 'guia' | 'subguia';
 
 export interface IntegranteRama {

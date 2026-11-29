@@ -3,6 +3,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service/auth-service';
 import { NotificacionService } from '../../services/notificacion-service/notificacion-service';
 
+/**
+ * Evita mostrar /admin a quien no es admin.
+ * Las operaciones delicadas igual validan el rol en el servidor (Edge Functions y SQL).
+ */
 export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const notificacionService = inject(NotificacionService);

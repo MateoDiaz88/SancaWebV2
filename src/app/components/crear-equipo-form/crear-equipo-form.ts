@@ -22,6 +22,7 @@ export class CrearEquipoForm {
 
 
   constructor() {
+    // El mismo modal sirve para crear y editar: el effect lo resetea cuando cambia el input.
     effect(() => {
       const equipo = this.equipo();
 
@@ -77,6 +78,7 @@ export class CrearEquipoForm {
           color
         );
 
+        // actualizarEquipo no devuelve integrantes: se conservan los que ya tenía el equipo.
         this.creado.emit({
           ...equipoActualizado,
           integrantes: equipoActual.integrantes

@@ -53,7 +53,6 @@ export class Cuotas {
     // la config se trae una vez
     this.cuotasService.listarConfig() // funcion del servicio de las cuotas que traer la configuracion de las cuotas(el monto)
       .then(c => {
-        console.log(c);
         this.config.set(c)
         this.montoEditado.set(this.montoAnual())
       })

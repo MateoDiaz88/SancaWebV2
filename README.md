@@ -52,11 +52,11 @@ Node.js con npm 11, Angular CLI 21, TypeScript 5.9, Visual Studio Code, Git y Gi
 ```
 SancaWebV2/
 ├── angular.json, package.json, tsconfig*.json
-├── public/                     ← favicon
+├── public/                     ← legacy: el favicon viejo quedó acá pero no se publica (assets solo copia src/assets)
 ├── src/
 │   ├── index.html, main.ts, styles.css
 │   ├── environments/           ← URL y clave pública (anon) de Supabase
-│   ├── assets/img/             ← logos, fotos y escudos de las ramas
+│   ├── assets/img/             ← logos, fotos, escudos de las ramas y favicon.png/.ico (logo circular del nav)
 │   └── app/
 │       ├── app.routes.ts       ← rutas: "", login, admin (adminGuard), app (authGuard)
 │       ├── app.config.ts       ← router y carga de la sesión antes de arrancar (provideAppInitializer)
@@ -122,6 +122,19 @@ npx ng serve
 
 Abrir http://localhost:4200. Para compilar la versión de producción: `npx ng build` (queda en `dist/sanca-web`).
 
+### Archivos de entorno
+
+Antes de compilar tienen que existir `src/environments/environment.ts` y `src/environments/environment.development.ts` con la misma forma:
+
+```ts
+export const environment = {
+    supabaseUrl: 'https://...supabase.co',
+    supabaseKey: 'sb_publishable_...',
+};
+```
+
+`angular.json` reemplaza `environment.ts` por `environment.development.ts` en el build de desarrollo: si falta ese archivo, `npm start` falla. Son archivos locales y conviene **no versionarlos** (agregarlos a `.gitignore` y crearlos al clonar). La clave de servicio (`service_role`) nunca va al frontend.
+
 La URL y la clave pública (anon) de Supabase están en `src/environments/`. La clave anon es pública a propósito: lo que protege los datos son las políticas RLS y las funciones del servidor, no esa clave. La clave de servicio (`service_role`) solo existe dentro de las Edge Functions, como variable de entorno de Supabase, y nunca se sube al repo.
 
 ### Supabase
@@ -145,6 +158,20 @@ Si una función o un SQL no está creado, la página devuelve un 404 o un error 
 - **Asistencias**: la tabla tiene RLS activado y ninguna política, o sea que desde el navegador no se puede leer ni escribir directo. Todo pasa por funciones `security definer` que validan con `auth.uid()` quién llama y qué puede hacer.
 - **Cumpleaños**: RLS filtra filas, no columnas. Para que un protagonista vea el cumpleaños de sus compañeros sin ver su DNI, correo ni año de nacimiento, `cumples_de_mi_rama` devuelve solo nombre, apellido, mes y día.
 - **Guards**: `authGuard` y `adminGuard` cuidan las pantallas, pero la seguridad real está en Supabase (RLS y funciones); los guards solo evitan mostrar una pantalla que igual no podría cargar datos.
+
+## Convenciones y decisiones del código
+
+- **Un solo cliente de Supabase**: lo crea `SupabaseService`; los componentes no llaman a Supabase directo, todo pasa por los servicios.
+- **Cambios al instante con rollback**: en cuotas y asistencia la pantalla se actualiza primero y vuelve atrás si la base responde un error.
+- **Guards = UX, no seguridad**: la autoridad está en las políticas RLS, las funciones `security definer` y las Edge Functions, que validan al llamador.
+- **Roles y ramas repetidos**: las listas viven en `crear-usuario` y en el front (`usuario-form`, `avisos`, `mi-rama`, `asignar-rol`). Si se agrega un rol o una rama hay que actualizar todos esos lugares.
+- **Ciclo de cuotas fijo**: marzo a diciembre (`mesesCiclo` en `mis-cuotas` y `MESES` en `cuotas`); enero y febrero no se muestran.
+- **Montos**: Postgres devuelve los `numeric` como string, así que los servicios los convierten a `number` antes de usarlos.
+- **Fechas**: las utilidades están en `shared/utils/fechas.ts`. Los cumpleaños se repiten por mes y día; el 29/2 se muestra el 28/2 en años no bisiestos.
+- **Campanita**: la última vez que se abrió se guarda en `localStorage` con la clave `notificaciones-vistas-<id de usuario>`.
+- **`cuotas.mock.ts`**: datos de ejemplo (`PAGOS_MOCK`) que hoy no se usan en la app; sirven para pruebas o maquetas.
+- **Edge Functions**: las tres tienen `Verify JWT = false` en `config.toml`. `login-dni` se ejecuta sin sesión; las otras dos validan al llamador con `auth.getUser()`.
+- **SQL**: las funciones van con `security definer`, `search_path = public` y `grant execute` solo a `authenticated`.
 
 ## Experiencia de uso
 
@@ -245,3 +272,14 @@ classDiagram
   - Editar un usuario desde el panel de admin todavía no guarda los cambios.
   - Guardar en `supabase/sql/` el SQL de todas las tablas y políticas, para poder recrear la base desde el repo.
   - Bajar el tamaño del bundle inicial (hoy supera el presupuesto de 500 kB que marca Angular).
+  - Sacar los archivos de entorno del repositorio (ver "Archivos de entorno").
+
+### Notificaciones push (acordado, aún no implementado)
+
+- **Cuándo**: avisos nuevos y eventos nuevos (no hay recordatorios programados de cuotas ni cumpleaños).
+- **Activación**: un botón en Mi perfil; el permiso se pide solo desde un clic del usuario.
+- **Service worker**: mínimo, en `public/sw.js` (solo `push` y `notificationclick`), sin Angular PWA ni caché offline.
+- **Build**: hay que agregar `public` a `assets` en `angular.json`; hoy `assets` solo copia `src/assets`, así que `sw.js` no se publicaría.
+- **VAPID**: par de claves; la pública va al entorno local y la privada queda como secreto de Supabase (`VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Ninguna de las dos se sube al repo.
+- **Supabase**: tabla `push_subscriptions` (usuario + endpoint + claves) con RLS por usuario, y dos Edge Functions: `registrar-push` (alta/baja) y `enviar-push` (valida que quien llama sea admin y filtra por rama).
+- **Limitaciones**: en iOS el push web requiere que la página esté agregada a la pantalla de inicio (iOS 16.4+). El admin no tiene la sección Mi perfil: si también tiene que recibir push, el botón debe repetirse en `/admin` o en el nav.

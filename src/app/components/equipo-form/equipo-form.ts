@@ -30,6 +30,7 @@ export class EquipoForm {
     try {
       this.guardando.set(true);
 
+      // Al moverlo de equipo vuelve a "integrante": guía/subguía se asignan después.
       await this.ramaService.asignarIntegrante(
         integrante.id,
         equipo.id,

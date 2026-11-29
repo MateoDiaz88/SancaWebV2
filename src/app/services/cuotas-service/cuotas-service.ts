@@ -11,6 +11,7 @@ export class CuotasService {
   client = this.supabase.supabase;
 
   async listar(year: number): Promise<Cuota[]> {
+    // Postgres devuelve los numeric como string: los convertimos para poder compararlos.
     const { data, error } = await this.client
       .from('cuotas')
       .select('id, userId:user_id, year, month, paid, paidAt:paid_at, amount')
@@ -46,6 +47,10 @@ export class CuotasService {
     }
   }
 
+  /**
+   * upsert por (user_id, year, month): crea la fila si no existe y la pisa si ya estaba.
+   * paid_at se guarda solo con fecha (date), sin hora.
+   */
   async marcarPaga(userId: string, year: number, month: number, amount: number) {
     const { error } = await this.client.from('cuotas').upsert(
       {
@@ -57,6 +62,7 @@ export class CuotasService {
     if (error) throw error;
   }
 
+  // Al desmarcar también se limpia el monto: sino quedaría el de una cuota pagada antes.
   async marcarImpaga(userId: string, year: number, month: number) {
     const { error } = await this.client
       .from('cuotas')
@@ -65,6 +71,7 @@ export class CuotasService {
     if (error) throw error;
   }
 
+  // Primera cuota impaga del año (ordenada por mes): es la que muestra el inicio.
   async obtenerUltimaCuota(idUsuario: string) {
     const añoActual = new Date().getFullYear();
 
@@ -116,6 +123,10 @@ export class CuotasService {
     if (error) throw error;
     return data;
   }
+  /**
+   * El monto nuevo se agrega como otra fila: vigente_desde indica desde cuándo rige.
+   * Las cuotas ya pagadas conservan el monto que tenían.
+   */
   async agregarConfig(monto: number, year: number) {
     const { data, error } = await this.client
       .from('cuotas_config')

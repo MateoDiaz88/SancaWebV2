@@ -19,6 +19,7 @@ export class App{
   private router = inject(Router);
   private authService = inject(AuthService);
 
+  // urlAfterRedirects: si un guard redirige, queremos la URL final y no la original.
   private url = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -27,6 +28,7 @@ export class App{
     { initialValue: this.router.url },
   );
 
+  // Login y los dos paneles tienen su propia barra (o ninguna): se oculta la nav global.
   mostrarNav = computed(() => {
   const u = this.url();
   return !u.startsWith('/admin') && !u.startsWith('/login') && !u.startsWith("/app");

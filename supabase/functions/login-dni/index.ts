@@ -1,4 +1,7 @@
 // supabase/functions/login-dni/index.ts
+// Se llama ANTES de tener sesión, por eso config.toml la deja con Verify JWT = false.
+// Cualquier fallo (DNI inexistente, usuario inactivo o clave mala) responde lo mismo:
+// así no se puede averiguar qué DNI están dados de alta.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
