@@ -1,0 +1,42 @@
+<button class="campana" (click)="alternar()" [attr.aria-expanded]="abierto()"
+    [attr.aria-label]="noLeidas() ? 'Notificaciones, ' + noLeidas() + ' sin leer' : 'Notificaciones'">
+    <svg lucideBell></svg>
+    @if (noLeidas()) {
+    <span class="contador">{{ noLeidas() > 9 ? '9+' : noLeidas() }}</span>
+    }
+</button>
+
+@if (abierto()) {
+<div class="fondo" (click)="abierto.set(false)"></div>
+
+<section class="panel" role="dialog" aria-label="Notificaciones">
+    <header>
+        <h3>Notificaciones</h3>
+        <button class="cerrar" (click)="abierto.set(false)" aria-label="Cerrar"><svg lucideX></svg></button>
+    </header>
+
+    <ul>
+        @for (n of items(); track n.id) {
+        <li>
+            <button class="item" [class.nueva]="esNueva(n)" (click)="elegir(n)">
+                <span class="icono {{ n.tipo }}">
+                    @switch (n.tipo) {
+                    @case ('aviso') { <svg lucideMegaphone></svg> }
+                    @case ('evento') { <svg lucideCalendar></svg> }
+                    @case ('cumple') { <svg lucideCake></svg> }
+                    @case ('cuota') { <svg lucideWallet></svg> }
+                    }
+                </span>
+                <span class="texto">
+                    <strong>{{ n.titulo }}</strong>
+                    <small>{{ n.detalle }}</small>
+                </span>
+                @if (esNueva(n)) { <span class="punto" aria-label="Nueva"></span> }
+            </button>
+        </li>
+        } @empty {
+        <li class="vacio">No tenés notificaciones por ahora.</li>
+        }
+    </ul>
+</section>
+}

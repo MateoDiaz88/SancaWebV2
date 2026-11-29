@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { LucideCalendar, LucideDollarSign, LucideHeart, LucideHouse, LucideLogOut, LucideWallet } from '@lucide/angular';
+import { LucideCalendar, LucideDollarSign, LucideHeart, LucideHouse, LucideLogOut, LucideUserRound, LucideWallet } from '@lucide/angular';
+import { MiPerfil } from '../../components/mi-perfil/mi-perfil';
+import { Notificaciones } from '../../components/notificaciones/notificaciones';
 import { AuthService } from '../../services/auth-service/auth-service';
 import { Evento } from '../../entitys/evento.interface';
 import { Cuota } from '../../entitys/cuotas.interface';
@@ -17,7 +19,7 @@ import { MiRama } from '../../components/mi-rama/mi-rama';
 
 @Component({
   selector: 'app-usuario',
-  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, NgClass, LucideCalendar, LucideDollarSign, Avisos, Calendario, MisCuotas, MiRama],
+  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, NgClass, LucideCalendar, LucideDollarSign, Avisos, Calendario, MisCuotas, MiRama, MiPerfil, LucideUserRound, Notificaciones],
   templateUrl: './usuario.html',
   styleUrl: './usuario.css',
 })
@@ -35,7 +37,7 @@ export class Usuario implements OnInit {
   proxCuota = signal<Cuota | null>(null)
 
   // BANDERAS
-  seccion = signal<"calendario" | "inicio" | "cuotas" | "mi-rama">("inicio")
+  seccion = signal<"calendario" | "inicio" | "cuotas" | "mi-rama" | "perfil">("inicio")
   cargando = signal(true);
   error = signal("");
 

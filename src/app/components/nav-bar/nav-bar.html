@@ -5,13 +5,23 @@
         </a>
     </div>
 
-    <div class="routes">
+    <button class="btn-menu" (click)="menuAbierto.set(!menuAbierto())"
+        [attr.aria-expanded]="menuAbierto()" aria-controls="menu-rutas"
+        [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+        @if (menuAbierto()) {
+        <svg lucideX></svg>
+        } @else {
+        <svg lucideMenu></svg>
+        }
+    </button>
+
+    <div class="routes" id="menu-rutas" [class.abierto]="menuAbierto()" (click)="menuAbierto.set(false)">
         <div class="btns">
-            <a routerLink="/history">Nuestra historia</a>
+            <a routerLink="/" fragment="quienes-somos">Nuestra historia</a>
         </div>
 
         <div class="btns">
-            <a routerLink="/contacto">Contactanos</a>
+            <a routerLink="/" fragment="contacto">Contactanos</a>
         </div>
 
 

@@ -31,6 +31,12 @@
             <button class="dia" [class.fuera]="!c.delMes" [class.hoy]="c.fecha === hoyIso"
                 [class.sel]="c.fecha === seleccionado()" (click)="seleccionado.set(c.fecha)">
                 <span class="num">{{ c.numero }}</span>
+                @if (c.cumples.length) {
+                <span class="chip cumple">
+                    <svg lucideCake></svg>
+                    {{ c.cumples.length === 1 ? c.cumples[0].nombre : c.cumples.length + ' cumples' }}
+                </span>
+                }
                 @for (e of c.eventos.slice(0, 2); track e.id) {
                 <span class="chip {{ e.tipo }}">{{ e.titulo }}</span>
                 }
@@ -45,11 +51,27 @@
             @for (t of tipos; track t.value) {
             <span><i class="dot {{ t.value }}"></i> {{ t.label }}</span>
             }
+            @if (esProtagonista()) {
+            <span><i class="dot cumple"></i> Cumpleaños</span>
+            }
         </div>
     </section>
 
     <aside class="card detalle">
         <h3>{{ fechaLarga(seleccionado()) }}</h3>
+
+        @for (cu of cumplesDelDia(); track cu.id) {
+        <article class="evento">
+            <span class="barra cumple"></span>
+            <div class="info">
+                <strong class="titulo-cumple">
+                    <svg lucideCake></svg>
+                    {{ esMiCumple(cu) ? '¡Feliz cumpleaños, ' + cu.nombre + '!' : 'Cumpleaños de ' + cu.nombre + ' ' + cu.apellido }}
+                </strong>
+                <small>{{ esMiCumple(cu) ? 'Toda la rama te saluda' : 'No te olvides de saludar' }}</small>
+            </div>
+        </article>
+        }
 
         @for (e of delDia(); track e.id) {
         <article class="evento">
@@ -60,6 +82,28 @@
                 @if (e.lugar) { <small>{{ e.lugar }}</small> }
                 @if (e.rama) { <span class="badge rama-{{ e.rama }}">{{ e.rama }}</span> }
                 @if (e.descripcion) { <p>{{ e.descripcion }}</p> }
+
+                @if (esProtagonista() && sigueAbierto(e)) {
+                <div class="asistencia" role="group" [attr.aria-label]="'¿Vas a ' + e.titulo + '?'">
+                    <span>¿Vas?</span>
+                    <button class="resp voy" [class.activa]="misRespuestas().get(e.id) === 'voy'"
+                        [attr.aria-pressed]="misRespuestas().get(e.id) === 'voy'"
+                        [disabled]="respondiendo() === e.id" (click)="responder(e, 'voy')">
+                        <svg lucideCheck></svg> Voy
+                    </button>
+                    <button class="resp no-voy" [class.activa]="misRespuestas().get(e.id) === 'no_voy'"
+                        [attr.aria-pressed]="misRespuestas().get(e.id) === 'no_voy'"
+                        [disabled]="respondiendo() === e.id" (click)="responder(e, 'no_voy')">
+                        <svg lucideX></svg> No voy
+                    </button>
+                </div>
+                }
+
+                @if (puedeVerAsistencia()) {
+                <button class="ver-asistencia" (click)="verAsistencia(e)">
+                    <svg lucideClipboardList></svg> Ver asistencia
+                </button>
+                }
             </div>
             @if (puedeEditar(e)) {
             <div class="acciones">
@@ -73,7 +117,9 @@
             </div>
             }
         </article>
-        } @empty {
+        }
+
+        @if (!delDia().length && !cumplesDelDia().length) {
         <p class="vacio">No hay actividades este día.</p>
         }
     </aside>
@@ -145,5 +191,48 @@
             </button>
         </div>
     </form>
+</div>
+}
+@if (asistenciaDe(); as ev) {
+<div class="overlay" (click)="cerrarAsistencia()">
+    <section class="modal modal-asistencia" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+        aria-labelledby="asis-title">
+        <h3 id="asis-title">Asistencia</h3>
+        <p class="asis-evento">{{ ev.titulo }} · {{ cuando(ev) }}</p>
+
+        @if (cargandoAsistencia()) {
+        <p class="vacio">Cargando...</p>
+        } @else if (errorAsistencia()) {
+        <p class="error-banner" role="alert">{{ errorAsistencia() }}</p>
+        } @else {
+        <div class="asis-resumen">
+            <span class="voy"><strong>{{ resumenAsistencia().voy }}</strong> van</span>
+            <span class="no-voy"><strong>{{ resumenAsistencia().noVoy }}</strong> no van</span>
+            <span class="sin"><strong>{{ resumenAsistencia().sinResponder }}</strong> sin responder</span>
+        </div>
+
+        <ul class="asis-lista">
+            @for (f of filasAsistencia(); track f.perfil_id) {
+            <li>
+                <span class="asis-nombre">
+                    {{ f.nombre }} {{ f.apellido }}
+                    @if (!ev.rama && authService.rol() === 'admin') { <small>{{ f.rama }}</small> }
+                </span>
+                @switch (f.respuesta) {
+                @case ('voy') { <span class="estado voy"><svg lucideCheck></svg> Va</span> }
+                @case ('no_voy') { <span class="estado no-voy"><svg lucideX></svg> No va</span> }
+                @default { <span class="estado sin">Sin responder</span> }
+                }
+            </li>
+            } @empty {
+            <li class="vacio">No hay protagonistas para este evento.</li>
+            }
+        </ul>
+        }
+
+        <div class="modal-actions">
+            <button type="button" class="btn-ghost" (click)="cerrarAsistencia()">Cerrar</button>
+        </div>
+    </section>
 </div>
 }

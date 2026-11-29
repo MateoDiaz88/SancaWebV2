@@ -10,7 +10,7 @@
                 <svg lucideUsers></svg> Usuarios
             </button>
             <button [class.active]="seccion() === 'form'" (click)="nuevo()">
-                <svg lucideUserPlus></svg> Nuevo usuario
+                <svg lucideUserPlus></svg> <span>Nuevo<span class="solo-desktop"> usuario</span></span>
             </button>
             <button [class.active]="seccion() === 'cuotas'" (click)="seccion.set('cuotas')">
                 <svg lucideWallet></svg> Cuotas
@@ -110,7 +110,10 @@
                             <td>
                                 <div class="user">
                                     <span class="avatar">{{ iniciales(u) }}</span>
-                                    {{ u.nombre }} {{ u.apellido }}
+                                    <span>
+                                        {{ u.nombre }} {{ u.apellido }}
+                                        <small class="dni-mobile">DNI {{ u.dni }}</small>
+                                    </span>
                                 </div>
                             </td>
                             <td>{{ u.dni }}</td>
@@ -133,7 +136,7 @@
                         </tr>
                         } @empty {
                         <tr>
-                            <td colspan="5" class="empty">No se encontraron usuarios.</td>
+                            <td colspan="6" class="empty">No se encontraron usuarios.</td>
                         </tr>
                         }
                     </tbody>

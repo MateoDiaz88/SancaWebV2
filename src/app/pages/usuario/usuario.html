@@ -1,4 +1,7 @@
 <div class="panel">
+    <!-- campanita fija en la esquina superior derecha (fuera del sidebar para que no herede su z-index) -->
+    <app-notificaciones (ir)="seccion.set($event)" />
+
     <aside class="sidebar">
         <div class="brand">
             <img src="assets/img/logo.jpg" alt="SanCa" />
@@ -22,15 +25,19 @@
 
             @if(authService.rol() === "educador"){
             <button [class.active]="seccion() === 'mi-rama'" (click)="seccion.set('mi-rama')" class="btn-mi-rama">
-                <img [src]="getImage()" alt="image-rama">
-                Rama {{authService.rama()}}</button>
+                <span class="icono-rama" [style.--icono]="'url(' + getImage() + ')'" aria-hidden="true"></span>
+                <span>Rama {{authService.rama()}}</span></button>
             }
 
+            @if(authService.rol() === "protagonista"){
+            <button [class.active]="seccion() === 'perfil'" (click)="seccion.set('perfil')">
+                <svg lucideUserRound></svg> <span>Perfil</span>
+            </button>
+            }
 
         </nav>
 
         <div class="sidebar-footer">
-
             <button class="logout" (click)="salir()"><svg lucideLogOut></svg>Salir</button>
             <button class="home" (click)="irAHome()"><svg lucideHouse></svg>Inicio</button>
         </div>
@@ -57,21 +64,32 @@
                         <svg lucideCalendar></svg>
                         <span>Próximo evento</span>
                     </div>
+                    @if (proxEvento(); as evento) {
                     <div class="event-container">
                         <div class="date-evento">
                             <p>{{mesProxEvento()}}</p>
                             <p>{{numeroProxEvento()}}</p>
                         </div>
                         <div class="details-event">
-                            <strong>{{proxEvento()?.titulo}}</strong>
-                            <span>{{proxEvento()?.lugar}}</span>
-                            <span>{{ proxEvento()?.hora?.slice(0, 5) }} hs</span>
+                            <strong>{{evento.titulo}}</strong>
+                            @if (evento.lugar) {
+                            <span>{{evento.lugar}}</span>
+                            }
+                            @if (evento.hora) {
+                            <span>{{ evento.hora.slice(0, 5) }} hs</span>
+                            }
                         </div>
 
-                        <button class="btn-event" (click)="seccion.set('calendario')">
+                        <button class="btn-event" (click)="seccion.set('calendario')" aria-label="Ver calendario">
                             >
                         </button>
                     </div>
+                    } @else {
+                    <div class="sin-cuota sin-evento">
+                        <svg lucideCalendar></svg>
+                        <p>No hay eventos próximos</p>
+                    </div>
+                    }
 
                 </article>
                 <article class="card-resumen cuota-card">
@@ -124,6 +142,10 @@
 
         @if(seccion() === "calendario"){
         <app-calendario></app-calendario>
+        }
+
+        @if(seccion() === "perfil"){
+        <app-mi-perfil></app-mi-perfil>
         }
 
         @if(seccion() === "cuotas"){

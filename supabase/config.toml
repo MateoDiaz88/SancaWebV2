@@ -436,3 +436,9 @@ entrypoint = "./functions/login-dni/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/login-dni/*.html" ]
+
+[functions.actualizar-mi-perfil]
+enabled = true
+verify_jwt = false
+import_map = "./functions/actualizar-mi-perfil/deno.json"
+entrypoint = "./functions/actualizar-mi-perfil/index.ts"

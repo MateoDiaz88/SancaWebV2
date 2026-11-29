@@ -67,6 +67,13 @@ export class MisCuotas implements OnInit {
     })
   );
 
+  // primero lo que debe, al final lo pagado; dentro de cada grupo queda el orden de los meses
+  // (sort es estable: si dos tienen la misma prioridad, respeta el orden en que venían)
+  private readonly prioridad: Record<EstadoCuota, number> = { vencida: 0, pendiente: 0, 'sin-cargar': 1, pagada: 2 };
+  cuotasOrdenadas = computed(() =>
+    [...this.cuotasAnio()].sort((a, b) => this.prioridad[a.estado] - this.prioridad[b.estado])
+  );
+
   pagadas = computed(() => this.cuotasAnio().filter((c) => c.estado === 'pagada').length);
   pendientes = computed(
     () => this.cuotasAnio().filter((c) => c.estado === 'pendiente' || c.estado === 'vencida').length

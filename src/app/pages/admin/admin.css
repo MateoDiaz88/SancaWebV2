@@ -326,6 +326,13 @@ tbody tr:hover {
     font-weight: 500;
 }
 
+.dni-mobile {
+    display: none;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
 .empty {
     text-align: center;
     color: var(--muted);
@@ -376,6 +383,7 @@ tbody tr:hover {
 
 .actions {
     text-align: right;
+    white-space: nowrap;
 
     button {
         background: none;
@@ -538,44 +546,164 @@ tbody tr:hover {
 /* Mobile */
 @media (max-width: 860px) {
     .admin {
-        grid-template-columns: 1fr;
+        /* minmax(0, 1fr): sin esto la columna no baja del ancho de la tabla y desborda */
+        grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Arriba queda una barra compacta: logo + Salir/Inicio solo con ícono */
     .sidebar {
-        position: static;
+        position: sticky;
+        top: 0;
+        z-index: 30;
         height: auto;
         flex-direction: row;
-        flex-wrap: wrap;
         align-items: center;
+        justify-content: space-between;
         gap: 12px;
-        padding: 14px 16px;
+        padding: 10px 16px;
 
+        .brand img {
+            width: 36px;
+            height: 36px;
+        }
+
+        /* Bottom nav: el menú se pega abajo como en una app */
         nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 40;
             flex-direction: row;
+            gap: 4px;
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+            background: #fff;
+            border-top: 1px solid var(--borde);
+            box-shadow: 0 -6px 24px rgba(94, 31, 51, .08);
+
+            button {
+                position: relative;
+                flex: 1 1 0;
+                min-width: 0;
+                flex-direction: column;
+                gap: 4px;
+                padding: 8px 2px 6px;
+                color: var(--muted);
+                font-size: .68rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                transition: color .15s, background .15s;
+
+                svg {
+                    width: 22px;
+                    height: 22px;
+                    transition: transform .2s;
+                }
+
+                &:hover {
+                    background: none;
+                }
+
+                &.active {
+                    background: #f6e3e9;
+                    color: var(--borravino);
+                    font-weight: 600;
+
+                    svg {
+                        transform: translateY(-1px) scale(1.08);
+                    }
+                }
+            }
         }
 
         .sidebar-footer {
-            margin: 0 0 0 auto;
+            margin: 0;
             flex-direction: row;
+            align-items: center;
+            gap: 8px;
             border: 0;
             padding: 0;
 
             .me div {
                 display: none;
             }
+
+            /* font-size 0 esconde el texto pero el lector de pantalla lo sigue leyendo */
+            .logout,
+            .home {
+                gap: 0;
+                padding: 9px;
+                font-size: 0;
+            }
         }
     }
 
+    .solo-desktop {
+        display: none;
+    }
+
+    /* "Nuevo usuario" ya está en la barra de abajo */
+    .page-head .btn-primary {
+        display: none;
+    }
+
+    /* espacio abajo para que la barra fija no tape el final del contenido */
     .content {
-        padding: 24px 16px;
+        padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
     }
 
     .stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 12px 14px;
     }
 
     .grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* En tablet se esconde Estado para que entren las acciones */
+@media (max-width: 860px) {
+
+    th:nth-child(5),
+    td:nth-child(5) {
+        display: none;
+    }
+}
+
+/* En celular la tabla queda con Usuario y Acciones (igual que el skeleton); el DNI pasa abajo del nombre */
+@media (max-width: 600px) {
+
+    th:nth-child(2),
+    td:nth-child(2),
+    th:nth-child(3),
+    td:nth-child(3),
+    th:nth-child(4),
+    td:nth-child(4),
+    th:nth-child(5),
+    td:nth-child(5) {
+        display: none;
+    }
+
+    th,
+    td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .dni-mobile {
+        display: block;
+    }
+
+    .actions {
+        button {
+            padding: 6px;
+        }
     }
 }
 

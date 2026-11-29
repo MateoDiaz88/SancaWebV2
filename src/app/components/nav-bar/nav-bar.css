@@ -80,3 +80,76 @@
 .btns:hover {
     transform: scale(1.10);
 }
+
+/* Botón hamburguesa: escondido en compu, aparece en celular */
+.btn-menu {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    cursor: pointer;
+}
+
+.btn-menu svg {
+    width: 24px;
+    height: 24px;
+}
+
+@media (max-width: 700px) {
+    .nav-bar-container {
+        padding: 10px 16px 20px;
+    }
+
+    .home img {
+        width: 46px;
+        height: 46px;
+    }
+
+    .btn-menu {
+        display: grid;
+    }
+
+    /* los links pasan a ser un panel que baja debajo de la barra */
+    .routes {
+        position: absolute;
+        top: 100%;
+        left: 12px;
+        right: 12px;
+        flex-direction: column;
+        gap: 0;
+        padding: 8px;
+        border-radius: 16px;
+        background: #3f1322;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity .2s, transform .2s, visibility .2s;
+    }
+
+    .routes.abierto {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .routes a {
+        display: block;
+        padding: 14px 16px;
+    }
+
+    .routes a::after {
+        display: none;
+    }
+
+    .btns:hover {
+        transform: none;
+        background: rgba(255, 255, 255, .08);
+        border-radius: 10px;
+    }
+}

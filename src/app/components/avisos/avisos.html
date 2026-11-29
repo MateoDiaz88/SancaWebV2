@@ -28,6 +28,11 @@
             <div class="aviso-top">
                 <strong>{{ aviso.titulo }}</strong>
                 <span class="aviso-fecha">{{ aviso.created_at | date:'dd/MM' }}</span>
+                @if (esAdmin()) {
+                <button class="btn-eliminar" (click)="pedirEliminar(aviso)" title="Eliminar" aria-label="Eliminar aviso">
+                    <svg lucideTrash2></svg>
+                </button>
+                }
             </div>
             <p [class.recortado]="esLargo(aviso)">{{ aviso.texto }}</p>
             @if (esLargo(aviso)) {
@@ -107,6 +112,32 @@
             <button class="btn-secundario" (click)="cerrarForm()">Cancelar</button>
             <button class="btn-primario" (click)="guardar()" [disabled]="!formValido() || guardando()">
                 {{ guardando() ? 'Guardando...' : 'Publicar' }}
+            </button>
+        </div>
+    </div>
+</div>
+}
+@if (avisoAEliminar(); as aviso) {
+<div class="overlay" (click)="cancelarEliminar()">
+    <div class="modal modal-confirmar" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar"
+        (click)="$event.stopPropagation()">
+        <div class="modal-icon"><svg lucideTrash2></svg></div>
+        <h3 id="titulo-eliminar">¿Eliminar aviso?</h3>
+        <p>
+            Estás por eliminar <strong>"{{ aviso.titulo }}"</strong>.
+            Deja de verse para todo el grupo y no se puede deshacer.
+        </p>
+
+        @if (errorEliminar()) {
+        <p class="error-form" role="alert">{{ errorEliminar() }}</p>
+        }
+
+        <div class="modal-actions">
+            <button class="btn-ghost" (click)="cancelarEliminar()" [disabled]="eliminando()">
+                Cancelar
+            </button>
+            <button class="btn-danger" (click)="confirmarEliminar()" [disabled]="eliminando()">
+                {{ eliminando() ? 'Eliminando...' : 'Sí, eliminar' }}
             </button>
         </div>
     </div>

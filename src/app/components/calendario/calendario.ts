@@ -1,9 +1,11 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventosService } from '../../services/eventos-service/eventos-service';
-import { Evento, EventoForm, TipoEvento } from '../../entitys/evento.interface';
+import { Evento, EventoForm, FilaAsistencia, RespuestaAsistencia, TipoEvento } from '../../entitys/evento.interface';
 import { AuthService } from '../../services/auth-service/auth-service';
-import { LucideChevronLeft, LucideChevronRight, LucidePencil, LucidePlus, LucideTrash, LucideTrash2 } from '@lucide/angular';
+import { UsuariosService } from '../../services/usuarios-service/usuarios-service';
+import { Cumple } from '../../entitys/usuario.interface';
+import { LucideCake, LucideCheck, LucideChevronLeft, LucideChevronRight, LucideClipboardList, LucidePencil, LucidePlus, LucideTrash, LucideTrash2, LucideX } from '@lucide/angular';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -15,13 +17,14 @@ const aFecha = (s: string) => { const [y, m, d] = s.split('-').map(Number); retu
 
 @Component({
   selector: 'app-calendario',
-  imports: [ReactiveFormsModule,LucideChevronLeft, LucideChevronRight, LucidePencil, LucidePlus, LucideTrash],
+  imports: [ReactiveFormsModule,LucideChevronLeft, LucideChevronRight, LucidePencil, LucidePlus, LucideTrash, LucideTrash2, LucideCake, LucideCheck, LucideX, LucideClipboardList],
   templateUrl: './calendario.html',
   styleUrl: './calendario.css',
 })
 export class Calendario {
   private fb = inject(FormBuilder);
   private eventoService = inject(EventosService);
+  private usuariosService = inject(UsuariosService);
   authService = inject(AuthService);
 
 
@@ -68,10 +71,36 @@ export class Calendario {
   });
 
   celdas = computed(() =>
-    this.dias().map(d => ({ ...d, eventos: this.porDia().get(d.fecha) ?? [] })),
+    this.dias().map(d => ({
+      ...d,
+      eventos: this.porDia().get(d.fecha) ?? [],
+      cumples: this.cumplesPorDia().get(d.fecha) ?? [],
+    })),
   );
 
   delDia = computed(() => this.porDia().get(this.seleccionado()) ?? []);
+
+  // --- Cumpleaños de la rama (solo protagonistas) ---
+  esProtagonista = computed(() => this.authService.rol() === 'protagonista');
+  cumples = signal<Cumple[]>([]);
+
+  // fecha -> cumples de ese día, para los 42 días visibles (se repite todos los años, por eso se compara mes y día)
+  private cumplesPorDia = computed(() => {
+    const mapa = new Map<string, Cumple[]>();
+    for (const d of this.dias()) {
+      const [y, m, dia] = d.fecha.split('-').map(Number);
+      const bisiesto = new Date(y, 1, 29).getMonth() === 1;
+      const delDia = this.cumples().filter(c =>
+        (c.mes === m && c.dia === dia) ||
+        // los del 29/2 se festejan el 28/2 los años que no son bisiestos
+        (!bisiesto && c.mes === 2 && c.dia === 29 && m === 2 && dia === 28),
+      );
+      if (delDia.length) mapa.set(d.fecha, delDia);
+    }
+    return mapa;
+  });
+
+  cumplesDelDia = computed(() => this.cumplesPorDia().get(this.seleccionado()) ?? []);
 
   constructor() {
     // se vuelve a cargar cada vez que cambia el mes mostrado
@@ -79,6 +108,88 @@ export class Calendario {
       const d = this.dias();
       this.cargar(d[0].fecha, d[41].fecha);
     });
+
+    if (this.esProtagonista()) {
+      this.eventoService.misAsistencias()
+        .then(m => this.misRespuestas.set(m))
+        .catch(e => console.warn('No se pudieron cargar tus respuestas de asistencia:', e?.message ?? e));
+
+      this.usuariosService.cumplesDeMiRama()
+        .then(c => this.cumples.set(c))
+        // si falla (por ejemplo, la función todavía no está creada en Supabase) el calendario sigue andando sin cumples
+        .catch(e => console.warn('No se pudieron cargar los cumpleaños:', e?.message ?? e));
+    }
+  }
+
+  esMiCumple(c: Cumple) {
+    return c.id === this.authService.idUsuario();
+  }
+
+  // --- Asistencia: el protagonista responde, educador y admin ven la lista ---
+  puedeVerAsistencia = computed(() => ['educador', 'admin'].includes(this.authService.rol() ?? ''));
+  misRespuestas = signal(new Map<string, RespuestaAsistencia>());
+  respondiendo = signal<string | null>(null);   // id del evento que se está guardando
+
+  // solo se puede responder hasta que el evento termina
+  sigueAbierto(e: Evento) {
+    return e.fechaFin >= this.hoyIso;
+  }
+
+  async responder(e: Evento, respuesta: RespuestaAsistencia) {
+    if (this.respondiendo()) return;
+    const anterior = this.misRespuestas().get(e.id);
+    // se muestra al toque; si falla, vuelve a como estaba
+    this.misRespuestas.update(m => new Map(m).set(e.id, respuesta));
+    this.respondiendo.set(e.id);
+    try {
+      await this.eventoService.responderAsistencia(e.id, respuesta);
+    } catch {
+      this.misRespuestas.update(m => {
+        const copia = new Map(m);
+        if (anterior) copia.set(e.id, anterior); else copia.delete(e.id);
+        return copia;
+      });
+      this.error.set('No se pudo guardar tu respuesta. Intentá de nuevo.');
+    } finally {
+      this.respondiendo.set(null);
+    }
+  }
+
+  // modal con la lista de un evento
+  asistenciaDe = signal<Evento | null>(null);
+  filasAsistencia = signal<FilaAsistencia[]>([]);
+  cargandoAsistencia = signal(false);
+  errorAsistencia = signal('');
+
+  resumenAsistencia = computed(() => {
+    const f = this.filasAsistencia();
+    return {
+      voy: f.filter(x => x.respuesta === 'voy').length,
+      noVoy: f.filter(x => x.respuesta === 'no_voy').length,
+      sinResponder: f.filter(x => !x.respuesta).length,
+    };
+  });
+
+  async verAsistencia(e: Evento) {
+    this.asistenciaDe.set(e);
+    this.filasAsistencia.set([]);
+    this.errorAsistencia.set('');
+    this.cargandoAsistencia.set(true);
+    try {
+      this.filasAsistencia.set(await this.eventoService.asistenciaEvento(e.id));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      // si la función no está creada en Supabase el mensaje viene en inglés y no sirve al usuario
+      this.errorAsistencia.set(msg.includes('Could not find the function')
+        ? 'La lista de asistencia todavía no está disponible.'
+        : msg || 'No se pudo cargar la asistencia.');
+    } finally {
+      this.cargandoAsistencia.set(false);
+    }
+  }
+
+  cerrarAsistencia() {
+    this.asistenciaDe.set(null);
   }
 
   private async cargar(desde: string, hasta: string) {

@@ -16,6 +16,17 @@ export interface Evento {
     hora: string | null;    // 'HH:mm'
 }
 
+export type RespuestaAsistencia = 'voy' | 'no_voy';
+
+// una fila de la lista de asistencia (respuesta null = todavía no respondió)
+export interface FilaAsistencia {
+    perfil_id: string;
+    nombre: string;
+    apellido: string;
+    rama: NombreRama;
+    respuesta: RespuestaAsistencia | null;
+}
+
 export interface EventoForm {
     titulo: string;
     tipo: TipoEvento;

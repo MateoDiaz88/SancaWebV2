@@ -43,4 +43,17 @@ export class AvisosService {
 
     if (error) throw error;
   }
+
+
+  async eliminarAviso(id: string): Promise<void> {
+    // el .select() devuelve lo borrado: si RLS lo bloquea no hay error, solo viene vacío
+    const { data, error } = await this.supabaseService.supabase
+      .from('avisos')
+      .delete()
+      .eq('id', id)
+      .select('id');
+
+    if (error) throw error;
+    if (!data?.length) throw new Error('No se borró el aviso (¿falta permiso en Supabase?).');
+  }
 }

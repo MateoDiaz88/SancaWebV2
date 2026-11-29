@@ -427,3 +427,96 @@
     opacity: .5;
     cursor: not-allowed;
 }
+.btn-eliminar {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #a18d98;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.btn-eliminar:hover {
+    background: #f8d7da;
+    color: #b42318;
+}
+
+.btn-eliminar svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* con el botón son 3 hijos: el título empuja fecha y tacho a la derecha */
+.aviso-top > strong {
+    margin-right: auto;
+}
+
+.aviso-top > .btn-eliminar {
+    align-self: center;
+}
+
+/* Modal de confirmación para borrar (mismo diseño que el de desactivar usuario) */
+.modal-confirmar {
+    width: min(400px, 100%);
+    text-align: center;
+}
+
+.modal-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: #fdeaea;
+    color: #b3261e;
+}
+
+.modal-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn-ghost {
+    border: 1px solid #ead7de;
+    background: #fff;
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background: #fbf3ee;
+}
+
+.btn-danger {
+    border: 0;
+    background: #b3261e;
+    color: #fff;
+    font-weight: 600;
+    transition: background .15s;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #961d16;
+}
+
+.modal-actions button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

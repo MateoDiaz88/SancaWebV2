@@ -29,6 +29,10 @@ export class Login {
   get dni() { return this.form.controls.dni; }
   get password() { return this.form.controls.password; }
 
+  private irSegunRol() {
+    this.router.navigate([this.authService.rol() === 'admin' ? '/admin' : '/app']);
+  }
+
   async onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -40,13 +44,7 @@ export class Login {
     try {
       const { dni, password } = this.form.getRawValue();
       await this.authService.login(dni, password);
-
-      if(this.authService.rol() === "admin"){
-        this.router.navigate(['/admin']);
-      } else{
-        this.router.navigate(["/app"])
-      }
-
+      this.irSegunRol();
     } catch {
       this.error.set('DNI o contraseña incorrectos.');
     } finally {

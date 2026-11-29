@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../supabase-service/supabase-service';
-import { Evento, EventoForm } from '../../entitys/evento.interface';
+import { Evento, EventoForm, FilaAsistencia, RespuestaAsistencia } from '../../entitys/evento.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -48,6 +48,26 @@ export class EventosService {
   async eliminar(id: string) {
     const { error } = await this.client.from('eventos').delete().eq('id', id);
     if (error) throw error;
+  }
+
+  // --- Asistencia (funciones de supabase/sql/asistencias.sql) ---
+
+  async responderAsistencia(eventoId: string, respuesta: RespuestaAsistencia) {
+    const { error } = await this.client.rpc('responder_asistencia', { p_evento: eventoId, p_respuesta: respuesta });
+    if (error) throw new Error(error.message);
+  }
+
+  // evento_id -> respuesta del usuario logueado
+  async misAsistencias(): Promise<Map<string, RespuestaAsistencia>> {
+    const { data, error } = await this.client.rpc('mis_asistencias');
+    if (error) throw error;
+    return new Map((data ?? []).map((f: { evento_id: string; respuesta: RespuestaAsistencia }) => [f.evento_id, f.respuesta]));
+  }
+
+  async asistenciaEvento(eventoId: string): Promise<FilaAsistencia[]> {
+    const { data, error } = await this.client.rpc('asistencia_evento', { p_evento: eventoId });
+    if (error) throw new Error(error.message);
+    return data ?? [];
   }
 
 

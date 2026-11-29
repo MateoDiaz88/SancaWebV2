@@ -90,7 +90,8 @@
                     </td>
 
                     @for (m of meses; track m.n) {
-                    <td>
+                    <td class="mes">
+                        <small class="mes-label">{{ m.label }}</small>
                         <button class="cuota" [class]="'cuota ' + estadoCuota(u.id, m.n)"
                             [disabled]="estadoCuota(u.id, m.n) === 'sin'"
                             [title]="m.label + ': ' + estadoCuota(u.id, m.n)" (click)="toggle(u.id, m.n)">
@@ -104,7 +105,7 @@
                     </td>
                     }
 
-                    <td>
+                    <td class="estado-col">
                         @if (adeuda(u.id) > 0) {
                         <span class="tag deuda">Debe {{ adeuda(u.id) }}</span>
                         } @else {

@@ -12,68 +12,124 @@
 
 .portada {
   position: relative;
-  height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  align-items: flex-end;
+  /* svh: en el celular descuenta la barra del navegador (100vh queda más alto que la pantalla) */
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 1.5rem 6rem;
+  box-sizing: border-box;
 
-  background-image: url('/assets/img/SANCA.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  /* el degradé va en el mismo fondo: arriba casi transparente (se ven las caras), abajo oscuro (se lee el texto) */
+  background:
+    linear-gradient(to bottom, rgba(20, 10, 15, .15) 0%, rgba(20, 10, 15, .25) 45%, rgba(20, 10, 15, .85) 100%),
+    url('/assets/img/SANCA.jpg') center / cover no-repeat;
 }
-
-/* Capa oscura sobre la imagen */
-
-.portada-overlay {
-  position: absolute;
-  inset: 0;
-
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.6),
-    rgba(0, 0, 0, 0.3),
-    rgba(0, 0, 0, 0.6)
-  );
-}
-
-/* Tarjeta del título */
 
 .portada-contenido {
-  position: relative;
-  padding: 1.5rem 2.5rem;
-
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 1.5rem;
-
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  color: #fff;
 }
 
-/* Título principal */
+.portada-etiqueta {
+  margin: 0 0 .75rem;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #f3c9d7;
+}
 
 .portada-contenido h1 {
   margin: 0;
-  text-align: center;
-
-  font-size: 3rem;
-  font-weight: 700;
-
-  text-shadow: 0 6px 25px rgba(0, 0, 0, 0.9);
+  max-width: 14ch;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
 }
 
-/* Colores del nombre */
-
-.texto-san {
-  color: #5A2742;
+/* "SanCa" en rosa claro: se lee sobre la foto y mantiene el tono bordó del grupo */
+.marca {
+  color: #f3c9d7;
 }
 
-.texto-ca {
-  color: black;
+.portada-bajada {
+  margin: 1.25rem 0 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .88);
+}
+
+.portada-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 2rem;
+}
+
+.btn-portada {
+  padding: .85rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, transform .15s;
+}
+
+.btn-portada:hover {
+  transform: translateY(-2px);
+}
+
+.btn-portada.principal {
+  background: #5A2742;
+  color: #fff;
+}
+
+.btn-portada.principal:hover {
+  background: #7d2c46;
+}
+
+.btn-portada.secundario {
+  border: 1px solid rgba(255, 255, 255, .5);
+  color: #fff;
+}
+
+.btn-portada.secundario:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+/* flechita que invita a bajar */
+.portada-flecha {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  translate: -50% 0;
+  color: #fff;
+  opacity: .8;
+  animation: rebote 2s ease-in-out infinite;
+}
+
+.portada-flecha svg {
+  width: 28px;
+  height: 28px;
+}
+
+@keyframes rebote {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada-flecha {
+    animation: none;
+  }
 }
 
 
@@ -151,23 +207,7 @@
 
 /* RESPONSIVE: TABLETS Y COMPUTADORAS */
 
-@media (min-width: 640px) {
-  .portada-contenido h1 {
-    font-size: 3rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .portada-contenido h1 {
-    font-size: 3.5rem;
-  }
-}
-
 @media (min-width: 1024px) {
-  .portada-contenido h1 {
-    font-size: 4.5rem;
-  }
-
   .quienes-contenido {
     flex-direction: row;
     gap: 3rem;
@@ -188,14 +228,21 @@
 /* RESPONSIVE: CELULARES */
 
 @media (max-width: 480px) {
-  .portada-contenido {
-    width: calc(100% - 2rem);
-    padding: 1.25rem 1rem;
-    box-sizing: border-box;
+  /* en celular el texto ocupa más alto de la foto: el degradé oscurece desde más arriba */
+  .portada {
+    padding: 0 1.25rem 5.5rem;
+    background:
+      linear-gradient(to bottom, rgba(20, 10, 15, .2) 0%, rgba(20, 10, 15, .6) 30%, rgba(20, 10, 15, .9) 100%),
+      url('/assets/img/SANCA.jpg') center / cover no-repeat;
   }
 
-  .portada-contenido h1 {
-    font-size: 1.8rem;
+  .portada-bajada {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .5);
+  }
+
+  .btn-portada {
+    flex: 1 1 100%;
+    text-align: center;
   }
 
   .quienes-somos {
@@ -214,5 +261,85 @@
   .quienes-contenido {
     gap: 2rem;
     padding: 0 1rem;
+  }
+}
+
+
+/* CONTACTO */
+
+.contacto {
+  padding: 4rem 1.5rem;
+  background-color: #fff;
+}
+
+.contacto h2 {
+  margin: 0 0 2.5rem;
+  color: #5A2742;
+  font-size: 2.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* grilla que se acomoda sola: 1 tarjeta por fila en celular, varias en compu */
+.contacto-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.contacto-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  background: #f9fafb;
+  border: 1px solid #eee4e0;
+  border-radius: 1rem;
+}
+
+.contacto-item svg {
+  width: 28px;
+  height: 28px;
+  color: #5A2742;
+}
+
+.contacto-item h3 {
+  margin: 0;
+  color: #5A2742;
+  font-size: 1.1rem;
+}
+
+.contacto-item p {
+  margin: 0;
+  color: #6f5c66;
+}
+
+.contacto-item a {
+  margin-top: .5rem;
+  padding: .6rem 1.2rem;
+  border-radius: 999px;
+  background: #5A2742;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s;
+}
+
+.contacto-item a:hover {
+  background: #7d2c46;
+}
+
+@media (max-width: 480px) {
+  .contacto {
+    padding: 3rem 1rem;
+  }
+
+  .contacto h2 {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
   }
 }

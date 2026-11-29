@@ -1,0 +1,62 @@
+<header class="page-head">
+    <h1>Mi perfil</h1>
+    <p>Actualizá tus datos de contacto y tu contraseña.</p>
+</header>
+
+<form class="card" [formGroup]="form" (ngSubmit)="guardar()">
+
+    <h2>Datos personales</h2>
+    <div class="campos">
+        <label>Nombre
+            <input formControlName="nombre" autocomplete="given-name" />
+            @if (c.nombre.touched && c.nombre.invalid) { <small class="error">El nombre es obligatorio.</small> }
+        </label>
+
+        <label>Apellido
+            <input formControlName="apellido" autocomplete="family-name" />
+            @if (c.apellido.touched && c.apellido.invalid) { <small class="error">El apellido es obligatorio.</small> }
+        </label>
+
+        <label class="full">Correo electrónico
+            <input type="email" formControlName="email" autocomplete="email" />
+            @if (c.email.touched && c.email.invalid) { <small class="error">Ingresá un correo válido.</small> }
+        </label>
+    </div>
+
+    <h2>Cambiar contraseña <span class="opcional">(opcional)</span></h2>
+    <div class="campos">
+        <label>Contraseña nueva
+            <input [type]="verPasswords() ? 'text' : 'password'" formControlName="passwordNueva"
+                autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+            @if (c.passwordNueva.touched && c.passwordNueva.invalid) { <small class="error">Mínimo 6 caracteres.</small> }
+        </label>
+
+        <label>Repetir contraseña nueva
+            <input [type]="verPasswords() ? 'text' : 'password'" formControlName="passwordRepetir"
+                autocomplete="new-password" />
+            @if (c.passwordRepetir.touched && form.hasError('noCoinciden')) { <small class="error">Las contraseñas no coinciden.</small> }
+        </label>
+    </div>
+
+    @if (pideActual()) {
+    <div class="confirmar">
+        <label>Contraseña actual
+            <input [type]="verPasswords() ? 'text' : 'password'" formControlName="passwordActual"
+                autocomplete="current-password" />
+            <small>Por seguridad, para cambiar el correo o la contraseña confirmá la actual.</small>
+        </label>
+    </div>
+    }
+
+    <button type="button" class="ver" (click)="verPasswords.set(!verPasswords())">
+        @if (verPasswords()) { <svg lucideEyeClosed></svg> Ocultar contraseñas } @else { <svg lucideEye></svg> Mostrar contraseñas }
+    </button>
+
+    @if (error()) { <p class="error-banner" role="alert">{{ error() }}</p> }
+
+    <div class="acciones">
+        <button type="submit" class="btn-primary" [disabled]="guardando() || form.pristine">
+            {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+    </div>
+</form>

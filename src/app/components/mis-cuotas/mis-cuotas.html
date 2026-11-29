@@ -39,7 +39,7 @@
     </section>
     
     <section class="meses">
-        @for (item of cuotasAnio(); track item.mes) {
+        @for (item of cuotasOrdenadas(); track item.mes) {
         <article class="card mes-card" [ngClass]="item.estado">
             <div class="mes-top">
                 <span class="mes-nombre">{{ meses[item.mes - 1] }}</span>

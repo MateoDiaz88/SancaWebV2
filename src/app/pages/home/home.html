@@ -2,25 +2,31 @@
 <div class="main">
 
   <!-- PORTADA -->
-  <div class="portada">
+  <header class="portada">
 
-    <!-- Overlay -->
-    <div class="portada-overlay"></div>
-
-    <!-- Contenido -->
     <div class="portada-contenido">
+      <p class="portada-etiqueta">Grupo Scout San Cayetano N°741 · Lomas de Zamora</p>
 
-      <h1>
-        ¡Bienvenido a
-        <span class="texto-san">Sa</span>n<span class="texto-ca">Ca</span>!
-      </h1>
+      <h1>¡Bienvenido a <span class="marca">SanCa</span>!</h1>
 
+      <p class="portada-bajada">
+        Desde el 2000 acompañamos a niños, niñas y jóvenes a crecer a través del método scout.
+      </p>
+
+      <div class="portada-acciones">
+        <a routerLink="/" fragment="contacto" class="btn-portada principal">Quiero sumarme</a>
+        <a routerLink="/" fragment="quienes-somos" class="btn-portada secundario">Conocé el grupo</a>
+      </div>
     </div>
 
-  </div>
+    <a routerLink="/" fragment="quienes-somos" class="portada-flecha" aria-label="Bajar a Quiénes somos">
+      <svg lucideChevronDown></svg>
+    </a>
+
+  </header>
 
   <!-- QUIÉNES SOMOS -->
-  <section class="quienes-somos">
+  <section class="quienes-somos" id="quienes-somos">
 
     <!-- Título -->
     <div class="quienes-titulo">
@@ -59,5 +65,21 @@
 
   </section>
 
+  <!-- CONTACTO -->
+  <section class="contacto" id="contacto">
+
+    <h2>Contacto</h2>
+
+    <div class="contacto-tarjetas">
+      <article class="contacto-item">
+        <svg lucideMapPin></svg>
+        <h3>Dónde estamos</h3>
+        <p>Sucre 1769, Lomas de Zamora</p>
+        <a href="https://www.google.com/maps/search/?api=1&query=Grupo+Scout+San+Cayetano+N%C2%B0741"
+          target="_blank" rel="noopener">Cómo llegar</a>
+      </article>
+    </div>
+
+  </section>
 
 </div>

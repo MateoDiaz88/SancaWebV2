@@ -317,3 +317,116 @@
         }
     }
 }
+/* la matriz es más ancha que el celular: se desliza adentro y el nombre queda fijo (sticky) */
+.table-wrap {
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    .page-head {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .head-actions {
+        justify-content: space-between;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 12px 14px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .filtros .buscar {
+        flex-basis: 100%;
+    }
+
+    .filtros select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Cada protagonista pasa a ser una tarjeta: nombre y estado arriba, los 10 meses en una grilla de 5x2 */
+    .matriz {
+        min-width: 0;
+        width: 100%;
+
+        thead {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px 6px;
+            padding: 14px 2px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        tr:last-child {
+            border-bottom: 0;
+        }
+
+        td {
+            padding: 0;
+            border: 0;
+        }
+
+        /* nombre y estado van fijos en la fila 1; los meses se acomodan solos desde la fila 2 */
+        .nombre {
+            grid-row: 1;
+            grid-column: 1 / 4;
+            position: static;
+            min-width: 0;
+        }
+
+        .estado-col {
+            grid-row: 1;
+            grid-column: 4 / 6;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .mes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .matriz .mes-label {
+        display: block;
+    }
+
+    /* botones más grandes para tocar con el dedo */
+    .cuota {
+        width: 100%;
+        max-width: 48px;
+        height: 38px;
+    }
+}
+
+/* la etiqueta del mes solo hace falta en celular (en compu está en el encabezado) */
+.mes-label {
+    display: none;
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 500;
+}

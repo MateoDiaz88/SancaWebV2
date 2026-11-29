@@ -351,7 +351,8 @@
 
 .campos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, 1fr): los input date tienen ancho mínimo propio y si no desbordan el modal */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     margin-top: 16px;
     text-align: left;
@@ -387,7 +388,7 @@
     }
 
     .cal-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .dia {
@@ -401,4 +402,244 @@
     }
 
     /* en mobile los chips pasan a ser puntitos */
+}
+.campos input,
+.campos select,
+.campos textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .modal {
+        padding: 22px 18px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
+
+/* Cumpleaños (solo protagonistas): amarillo, distinto de los tipos de evento */
+.chip.cumple,
+.barra.cumple,
+.dot.cumple {
+    background: #fff1c2;
+    color: #8a6100;
+}
+
+.chip.cumple {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.chip.cumple svg {
+    flex: none;
+    width: 11px;
+    height: 11px;
+}
+
+.titulo-cumple {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.titulo-cumple svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: #8a6100;
+}
+
+/* en celular el chip es un puntito: el ícono también se esconde */
+@media (max-width: 900px) {
+    .chip.cumple svg {
+        display: none;
+    }
+}
+
+/* --- Asistencia --- */
+
+/* "¿Vas?  [Voy] [No voy]" debajo de cada evento */
+.asistencia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+
+    > span {
+        margin-right: 2px;
+        font-size: .8rem;
+        color: var(--muted);
+    }
+}
+
+.resp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    color: #5b4f55;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &:disabled {
+        opacity: .6;
+        cursor: wait;
+    }
+
+    &.voy.activa {
+        background: #dff0e3;
+        border-color: #b9dcc1;
+        color: #2d6a3a;
+    }
+
+    &.no-voy.activa {
+        background: #fdeaea;
+        border-color: #f2c4c1;
+        color: #b3261e;
+    }
+}
+
+.ver-asistencia {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--borravino);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--crema);
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+/* modal con la lista */
+.modal-asistencia {
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    text-align: left;
+
+    h3 {
+        margin-top: 0;
+    }
+}
+
+.asis-evento {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.asis-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+
+    span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 6px;
+        border-radius: 12px;
+        font-size: .75rem;
+        text-align: center;
+    }
+
+    strong {
+        font-size: 1.3rem;
+    }
+
+    .voy { background: #dff0e3; color: #2d6a3a; }
+    .no-voy { background: #fdeaea; color: #b3261e; }
+    .sin { background: #ece7e4; color: #5b4f55; }
+}
+
+.asis-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    li:last-child {
+        border-bottom: 0;
+    }
+}
+
+.asis-nombre {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: .9rem;
+
+    small {
+        color: var(--muted);
+        text-transform: capitalize;
+    }
+}
+
+.estado {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+
+    svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    &.voy { background: #dff0e3; color: #2d6a3a; }
+    &.no-voy { background: #fdeaea; color: #b3261e; }
+    &.sin { background: #ece7e4; color: #5b4f55; }
+}
+
+.error-banner {
+    margin: 8px 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fdeaea;
+    color: #b3261e;
+    font-size: .9rem;
+    text-align: left;
 }
