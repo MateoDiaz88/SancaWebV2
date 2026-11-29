@@ -75,15 +75,18 @@ SancaWebV2/
 │       │   ├── notificaciones/ ← campanita con avisos, eventos, cumples y cuotas
 │       │   ├── mi-perfil/      ← el protagonista edita sus datos
 │       │   ├── mi-rama/        ← equipos de la rama (educador)
+│       │   ├── mi-equipo/      ← equipo del protagonista (solo lectura)
+│       │   ├── mis-eventos/    ← próximos eventos y respuesta rápida de asistencia
+│       │   ├── guia-rapida/    ← preguntas frecuentes del panel
 │       │   └── equipo-form/, crear-equipo-form/, asignar-rol/  ← modales de mi-rama
 │       ├── services/           ← todo lo que habla con Supabase; los componentes llaman a estos
 │       │   ├── supabase-service/   ← crea el cliente de Supabase una sola vez
 │       │   ├── auth-service/       ← login, logout y datos del usuario logueado (signals)
 │       │   ├── usuarios-service/   ← usuarios, mi perfil y cumpleaños de la rama
 │       │   ├── cuotas-service/     ← cuotas y monto
-│       │   ├── eventos-service/    ← eventos y asistencia
+│       │   ├── eventos-service/    ← eventos, próximos eventos y asistencia
 │       │   ├── avisos-services/    ← avisos
-│       │   ├── rama-service/       ← ramas y equipos
+│       │   ├── rama-service/       ← ramas, equipos y mi equipo (solo lectura)
 │       │   ├── loading-service/    ← pantalla de carga
 │       │   └── notificacion-service/ ← modal de éxito, error, advertencia o información
 │       ├── guard/              ← authGuard (hay sesión) y adminGuard (rol admin)
@@ -97,7 +100,8 @@ SancaWebV2/
     │   └── actualizar-mi-perfil/
     └── sql/                    ← funciones de Postgres que hay que correr en el SQL Editor
         ├── asistencias.sql
-        └── cumples_de_mi_rama.sql
+        ├── cumples_de_mi_rama.sql
+        └── mi_equipo.sql        ← equipo del protagonista, sin datos sensibles
 ```
 
 Los componentes no llaman a Supabase directamente: todo pasa por los servicios de `services/`, así la lógica de datos está en un solo lugar. Las páginas se cargan bajo demanda (`loadComponent`), así la portada no descarga el código del panel de admin.
@@ -141,7 +145,7 @@ La URL y la clave pública (anon) de Supabase están en `src/environments/`. La 
 
 Las tablas (`perfiles`, `ramas`, `equipos`, `cuotas`, `cuotas_config`, `eventos`, `avisos`) y sus políticas RLS se crearon desde el panel de Supabase. Además hay que:
 
-1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql` y de `supabase/sql/cumples_de_mi_rama.sql` (una vez cada uno).
+1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql` y `supabase/sql/mi_equipo.sql` (una vez cada uno).
 2. Subir las tres Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las otras dos validan el token ellas mismas con `auth.getUser()`.
 
 Si una función o un SQL no está creado, la página devuelve un 404 o un error de "function not found": no es un problema del código sino que falta crearlo en Supabase.
@@ -175,12 +179,16 @@ Si una función o un SQL no está creado, la página devuelve un 404 o un error 
 
 ## Experiencia de uso
 
-- **Panel por rol**: el mismo panel `/app` muestra secciones distintas según el rol (el educador ve "Mi rama" y no ve cuotas; el protagonista ve "Mi perfil").
-- **Inicio**: saludo, próximo evento, próxima cuota a pagar con el monto vigente y los últimos avisos.
+- **Panel por rol**: el mismo panel `/app` muestra secciones distintas según el rol (el educador ve "Mi rama" y no ve cuotas; el protagonista ve "Mis eventos", "Mi equipo", "Perfil" y "Ayuda").
+- **Inicio**: saludo, próximo evento, próxima cuota a pagar con el monto vigente y los últimos avisos. En el protagonista la flecha del próximo evento lleva a "Mis eventos" para responder rápido; en el educador lleva al Calendario.
 - **Calendario**: grilla de 6 semanas; los eventos de varios días aparecen en cada día. Los cumpleaños se repiten todos los años y los del 29/2 se festejan el 28/2 los años no bisiestos. Si la función de cumpleaños no existe todavía, el calendario sigue andando sin ellos.
+- **Mis eventos**: próximos eventos generales y de la rama con el estado de asistencia; se responde "Voy"/"No voy" sin salir de la sección.
+- **Mi equipo**: solo lectura; muestra compañeros y roles (guía/subguía) sin DNI ni correos. Depende de que se haya corrido `mi_equipo.sql`.
+- **Guía rápida**: preguntas frecuentes con accesos directos a Mis cuotas, Calendario, Perfil y Mis eventos.
 - **Cambios al instante**: al marcar una cuota o responder "voy", la pantalla cambia antes de que conteste la base; si la base falla, vuelve a como estaba y avisa.
 - **Notificaciones**: la campanita marca como nuevas las que aparecieron desde la última vez que se abrió (se guarda por usuario en el navegador) y al tocar una lleva a la sección que corresponde.
 - **Avisos y errores**: un modal con el resultado de cada acción y una pantalla de carga mientras se espera.
+- **Mobile**: el sidebar pasa a una barra superior con altura fija y el menú se fija abajo con altura constante; Mis eventos, Mi equipo y Ayuda se agrupan en "Más", mientras Perfil queda en la barra para no repetir el icono de Calendario.
 
 ## Diagramas
 

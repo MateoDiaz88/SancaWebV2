@@ -1,0 +1,65 @@
+<section class="mis-eventos">
+    <header class="page-head">
+        <div>
+            <h1>Mis eventos</h1>
+            <p>Confirmá si vas a las próximas actividades de tu rama.</p>
+        </div>
+        <button type="button" class="btn-ghost" (click)="verCalendario.emit()">
+            Ver calendario <svg lucideArrowRight></svg>
+        </button>
+    </header>
+
+    @if (cargando()) {
+    <div class="cargando">
+        <span class="spinner"></span> Cargando tus eventos...
+    </div>
+    } @else if (error()) {
+    <p class="error-banner" role="alert">{{ error() }}</p>
+    } @else {
+    @if (sinResponder() > 0) {
+    <p class="recordatorio">
+        Tenés {{ sinResponder() }} {{ sinResponder() === 1 ? 'evento sin responder' : 'eventos sin responder' }}.
+    </p>
+    }
+
+    <div class="lista">
+        @for (evento of eventos(); track evento.id) {
+        <article class="card evento">
+            <div class="fecha">
+                <svg lucideCalendar></svg>
+                <strong>{{ fechaCorta(evento.fecha) }}</strong>
+                @if (evento.hora) {
+                <small>{{ evento.hora.slice(0, 5) }} hs</small>
+                }
+            </div>
+
+            <div class="detalle">
+                <h2>{{ evento.titulo }}</h2>
+                @if (evento.lugar) {
+                <span class="lugar"><svg lucideMapPin></svg> {{ evento.lugar }}</span>
+                }
+
+                @switch (estado(evento)) {
+                @case ('voy') { <span class="estado voy">Vas a ir</span> }
+                @case ('no_voy') { <span class="estado no-voy">No vas a ir</span> }
+                @default { <span class="estado sin-responder">Sin responder</span> }
+                }
+            </div>
+
+            <div class="acciones">
+                <button type="button" class="btn-voy" [disabled]="respondiendo() === evento.id"
+                    [class.elegido]="estado(evento) === 'voy'" (click)="responder(evento, 'voy')">
+                    Voy
+                </button>
+                <button type="button" class="btn-no" [disabled]="respondiendo() === evento.id"
+                    [class.elegido]="estado(evento) === 'no_voy'" (click)="responder(evento, 'no_voy')">
+                    No voy
+                </button>
+            </div>
+        </article>
+        } @empty {
+        <div class="card estado-vacio">No hay eventos próximos para tu rama.</div>
+        }
+    </div>
+    }
+</section>

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { LucideCalendar, LucideDollarSign, LucideHeart, LucideHouse, LucideLogOut, LucideUserRound, LucideWallet } from '@lucide/angular';
+import { LucideCalendar, LucideCircleHelp, LucideDollarSign, LucideEllipsis, LucideHeart, LucideHouse, LucideLogOut, LucideUserRound, LucideUsers, LucideWallet, LucideX } from '@lucide/angular';
 import { MiPerfil } from '../../components/mi-perfil/mi-perfil';
 import { Notificaciones } from '../../components/notificaciones/notificaciones';
 import { AuthService } from '../../services/auth-service/auth-service';
@@ -14,12 +14,16 @@ import { Avisos } from '../../components/avisos/avisos';
 import { Calendario } from '../../components/calendario/calendario';
 import { MisCuotas } from '../../components/mis-cuotas/mis-cuotas';
 import { MiRama } from '../../components/mi-rama/mi-rama';
+import { MisEventos } from '../../components/mis-eventos/mis-eventos';
+import { MiEquipo } from '../../components/mi-equipo/mi-equipo';
+import { GuiaRapida } from '../../components/guia-rapida/guia-rapida';
 
 
+type SeccionPanel = 'calendario' | 'inicio' | 'cuotas' | 'mi-rama' | 'perfil' | 'mis-eventos' | 'mi-equipo' | 'ayuda';
 
 @Component({
   selector: 'app-usuario',
-  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, NgClass, LucideCalendar, LucideDollarSign, Avisos, Calendario, MisCuotas, MiRama, MiPerfil, LucideUserRound, Notificaciones],
+  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, LucideUsers, LucideCircleHelp, LucideEllipsis, LucideX, NgClass, LucideDollarSign, Avisos, Calendario, MisCuotas, MisEventos, MiRama, MiEquipo, MiPerfil, GuiaRapida, LucideUserRound, Notificaciones],
   templateUrl: './usuario.html',
   styleUrl: './usuario.css',
 })
@@ -37,7 +41,9 @@ export class Usuario implements OnInit {
   proxCuota = signal<Cuota | null>(null)
 
   // BANDERAS
-  seccion = signal<"calendario" | "inicio" | "cuotas" | "mi-rama" | "perfil">("inicio")
+  seccion = signal<SeccionPanel>('inicio');
+  // En mobile las secciones menos usadas van a un menú "Más" para no apretar la barra inferior.
+  menuMovilAbierto = signal(false);
   cargando = signal(true);
   error = signal("");
 
@@ -105,6 +111,12 @@ export class Usuario implements OnInit {
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  // Cambia de sección y cierra el menú mobile si estaba abierto.
+  ir(seccion: SeccionPanel) {
+    this.seccion.set(seccion);
+    this.menuMovilAbierto.set(false);
   }
 
   irAHome() {

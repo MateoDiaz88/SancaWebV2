@@ -93,6 +93,17 @@
     }
 }
 
+/* Etiquetas cortas y menú "Más": solo se usan en la barra inferior mobile. */
+.etiqueta-corta,
+.menu-movil {
+    display: none;
+}
+
+/* El botón "Más" hereda display:flex de .sidebar nav button: hace falta esta especificidad para ocultarlo en escritorio. */
+.sidebar nav .nav-mas {
+    display: none;
+}
+
 .sidebar-footer {
     margin-top: auto;
     display: flex;
@@ -480,16 +491,27 @@
         position: sticky;
         top: 0;
         z-index: 30;
-        height: auto;
+        /* Altura fija: antes la barra crecía según la sección y desproporcionaba el panel. */
+        height: 56px;
+        overflow: hidden;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 10px 16px;
+        padding: 8px 12px;
 
         .brand img {
             width: 36px;
             height: 36px;
+        }
+
+        /* Barra superior compacta: el subtítulo "Panel" solo aporta altura en el celu. */
+        .brand span {
+            font-size: 1rem;
+        }
+
+        .brand small {
+            display: none;
         }
 
         /* Bottom nav: el menú se pega abajo como en una app */
@@ -500,6 +522,9 @@
             bottom: 0;
             z-index: 40;
             flex-direction: row;
+            /* Altura fija: sin esto, al sumar botones la barra crecía y tapaba contenido. */
+            height: calc(66px + env(safe-area-inset-bottom));
+            align-items: stretch;
             gap: 4px;
             padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
             background: #fff;
@@ -510,11 +535,13 @@
                 position: relative;
                 flex: 1 1 0;
                 min-width: 0;
+                height: 100%;
                 flex-direction: column;
+                justify-content: center;
                 gap: 4px;
-                padding: 8px 2px 6px;
+                padding: 6px 2px 4px;
                 color: var(--muted);
-                font-size: .68rem;
+                font-size: .66rem;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -550,6 +577,24 @@
             }
         }
 
+        /* En la barra inferior se usan etiquetas cortas para que no se corten. */
+            nav .etiqueta-larga {
+                display: none;
+            }
+
+            nav .etiqueta-corta {
+                display: inline;
+            }
+
+            /* Las secciones menos usadas salen de la barra y van al menú "Más". */
+            nav .nav-secundario {
+                display: none;
+            }
+
+            nav .nav-mas {
+                display: flex;
+            }
+
         .sidebar-footer {
             /* deja lugar a la campanita, que está fija en la esquina derecha */
             margin: 0 48px 0 0;
@@ -569,6 +614,55 @@
                 gap: 0;
                 padding: 9px;
                 font-size: 0;
+            }
+        }
+    }
+
+    /* Menú "Más": va fuera del aside para que no altere la altura de la barra superior. */
+    .menu-movil {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        z-index: 41;
+        display: grid;
+        gap: 6px;
+        padding: 10px;
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 -8px 30px rgba(94, 31, 51, .18);
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--crema);
+            color: var(--borravino);
+            font: inherit;
+            font-size: .9rem;
+            text-align: left;
+            cursor: pointer;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            &.active {
+                background: #f6e3e9;
+                font-weight: 600;
+            }
+
+            &.cerrar-menu {
+                justify-content: center;
+                background: none;
+                color: var(--muted);
+                font-size: .8rem;
             }
         }
     }

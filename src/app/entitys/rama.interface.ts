@@ -27,3 +27,18 @@ export interface IntegranteRama {
 export interface EquipoConIntegrantes extends Equipo {
     integrantes: IntegranteRama[];
 }
+
+// Lo que devuelve mi_equipo() (sin DNI ni correo) ya agrupado por el servicio.
+export interface CompaneroEquipo {
+    id: string;
+    nombre: string;
+    apellido: string;
+    rol: RolEquipo;
+}
+
+export interface MiEquipoInfo {
+    id: string;
+    nombre: string;
+    color: string;
+    integrantes: CompaneroEquipo[];
+}

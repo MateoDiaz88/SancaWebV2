@@ -5,7 +5,8 @@ import {
   Equipo,
   IntegranteRama,
   EquipoConIntegrantes,
-  RolEquipo
+  RolEquipo,
+  MiEquipoInfo
 } from '../../entitys/rama.interface';
 
 @Injectable({
@@ -91,6 +92,42 @@ export class RamaService {
         integrante => integrante.equipo_id === equipo.id
       )
     }));
+  }
+
+  /**
+   * Equipo del usuario logueado, desde la función mi_equipo() (solo lectura).
+   * La función devuelve una fila por compañero; acá se agrupan en un solo objeto.
+   */
+  async miEquipo(): Promise<MiEquipoInfo | null> {
+    const { data, error } = await this.client.rpc('mi_equipo');
+    if (error) throw error;
+
+    const filas = (data ?? []) as {
+      equipo_id: string;
+      equipo_nombre: string;
+      equipo_color: string;
+      perfil_id: string | null;
+      nombre: string | null;
+      apellido: string | null;
+      rol_equipo: RolEquipo | null;
+    }[];
+
+    if (!filas.length) return null;
+
+    const equipo = filas[0];
+    return {
+      id: equipo.equipo_id,
+      nombre: equipo.equipo_nombre,
+      color: equipo.equipo_color,
+      integrantes: filas
+        .filter(f => f.perfil_id !== null)
+        .map(f => ({
+          id: f.perfil_id!,
+          nombre: f.nombre ?? '',
+          apellido: f.apellido ?? '',
+          rol: f.rol_equipo ?? 'integrante',
+        })),
+    };
   }
 
   // Crear equipo

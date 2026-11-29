@@ -1,6 +1,6 @@
 <div class="panel">
     <!-- campanita fija en la esquina superior derecha (fuera del sidebar para que no herede su z-index) -->
-    <app-notificaciones (ir)="seccion.set($event)" />
+    <app-notificaciones (ir)="ir($event)" />
 
     <aside class="sidebar">
         <div class="brand">
@@ -8,30 +8,66 @@
             <span>SanCa <small>Panel</small></span>
         </div>
 
-        <nav>
-            <button [class.active]="seccion() === 'inicio'" (click)="seccion.set('inicio')">
-                <svg lucideHouse></svg> Inicio
+        <nav aria-label="Navegación del panel">
+            <button [class.active]="seccion() === 'inicio'" (click)="ir('inicio')">
+                <svg lucideHouse></svg>
+                <span class="etiqueta-larga">Inicio</span>
+                <span class="etiqueta-corta">Inicio</span>
             </button>
 
             @if(authService.rol() !=="educador"){
-            <button [class.active]="seccion() === 'cuotas'" (click)="seccion.set('cuotas')">
-                <svg lucideWallet></svg> Mis cuotas
+            <button [class.active]="seccion() === 'cuotas'" (click)="ir('cuotas')">
+                <svg lucideWallet></svg>
+                <span class="etiqueta-larga">Mis cuotas</span>
+                <span class="etiqueta-corta">Cuotas</span>
             </button>
             }
 
-            <button [class.active]="seccion() === 'calendario'" (click)="seccion.set('calendario')">
-                <svg lucideCalendar></svg> Calendario
+            <button [class.active]="seccion() === 'calendario'" (click)="ir('calendario')">
+                <svg lucideCalendar></svg>
+                <span class="etiqueta-larga">Calendario</span>
+                <span class="etiqueta-corta">Calendario</span>
             </button>
 
+            @if(authService.rol() === "protagonista"){
+            <button class="nav-secundario" [class.active]="seccion() === 'mis-eventos'" (click)="ir('mis-eventos')">
+                <svg lucideCalendar></svg>
+                <span class="etiqueta-larga">Mis eventos</span>
+                <span class="etiqueta-corta">Eventos</span>
+            </button>
+            }
+
             @if(authService.rol() === "educador"){
-            <button [class.active]="seccion() === 'mi-rama'" (click)="seccion.set('mi-rama')" class="btn-mi-rama">
+            <button [class.active]="seccion() === 'mi-rama'" (click)="ir('mi-rama')" class="btn-mi-rama">
                 <span class="icono-rama" [style.--icono]="'url(' + getImage() + ')'" aria-hidden="true"></span>
-                <span>Rama {{authService.rama()}}</span></button>
+                <span class="etiqueta-larga">Rama {{authService.rama()}}</span>
+                <span class="etiqueta-corta">Rama</span></button>
             }
 
             @if(authService.rol() === "protagonista"){
-            <button [class.active]="seccion() === 'perfil'" (click)="seccion.set('perfil')">
-                <svg lucideUserRound></svg> <span>Perfil</span>
+            <button class="nav-secundario" [class.active]="seccion() === 'mi-equipo'" (click)="ir('mi-equipo')">
+                <svg lucideUsers></svg>
+                <span class="etiqueta-larga">Mi equipo</span>
+                <span class="etiqueta-corta">Equipo</span>
+            </button>
+
+            <button [class.active]="seccion() === 'perfil'" (click)="ir('perfil')">
+                <svg lucideUserRound></svg>
+                <span class="etiqueta-larga">Perfil</span>
+                <span class="etiqueta-corta">Perfil</span>
+            </button>
+
+            <button class="nav-secundario" [class.active]="seccion() === 'ayuda'" (click)="ir('ayuda')">
+                <svg lucideCircleHelp></svg>
+                <span class="etiqueta-larga">Ayuda</span>
+                <span class="etiqueta-corta">Ayuda</span>
+            </button>
+
+            <button class="nav-mas" [class.active]="menuMovilAbierto()" [attr.aria-expanded]="menuMovilAbierto()"
+                aria-controls="menu-movil" (click)="menuMovilAbierto.set(!menuMovilAbierto())">
+                <svg lucideEllipsis></svg>
+                <span class="etiqueta-larga">Más</span>
+                <span class="etiqueta-corta">Más</span>
             </button>
             }
 
@@ -42,6 +78,23 @@
             <button class="home" (click)="irAHome()"><svg lucideHouse></svg>Inicio</button>
         </div>
     </aside>
+
+    @if (menuMovilAbierto() && authService.rol() === 'protagonista') {
+    <div id="menu-movil" class="menu-movil" role="menu">
+        <button type="button" role="menuitem" [class.active]="seccion() === 'mis-eventos'" (click)="ir('mis-eventos')">
+            <svg lucideCalendar></svg> Mis eventos
+        </button>
+        <button type="button" role="menuitem" [class.active]="seccion() === 'mi-equipo'" (click)="ir('mi-equipo')">
+            <svg lucideUsers></svg> Mi equipo
+        </button>
+        <button type="button" role="menuitem" [class.active]="seccion() === 'ayuda'" (click)="ir('ayuda')">
+            <svg lucideCircleHelp></svg> Ayuda
+        </button>
+        <button type="button" class="cerrar-menu" (click)="menuMovilAbierto.set(false)">
+            <svg lucideX></svg> Cerrar
+        </button>
+    </div>
+    }
 
     <main class="content">
         @if(seccion() === 'inicio'){
@@ -80,9 +133,17 @@
                             }
                         </div>
 
-                        <button class="btn-event" (click)="seccion.set('calendario')" aria-label="Ver calendario">
+                        @if (authService.rol() === 'protagonista') {
+                        <button class="btn-event" (click)="ir('mis-eventos')"
+                            aria-label="Ver mis eventos y responder" title="Ver mis eventos y responder">
                             >
                         </button>
+                        } @else {
+                        <button class="btn-event" (click)="ir('calendario')"
+                            aria-label="Ver calendario" title="Ver calendario">
+                            >
+                        </button>
+                        }
                     </div>
                     } @else {
                     <div class="sin-cuota sin-evento">
@@ -146,6 +207,18 @@
 
         @if(seccion() === "perfil"){
         <app-mi-perfil></app-mi-perfil>
+        }
+
+        @if(seccion() === "mis-eventos"){
+        <app-mis-eventos (verCalendario)="ir('calendario')" />
+        }
+
+        @if(seccion() === "mi-equipo"){
+        <app-mi-equipo />
+        }
+
+        @if(seccion() === "ayuda"){
+        <app-guia-rapida (ir)="ir($event)" />
         }
 
         @if(seccion() === "cuotas"){

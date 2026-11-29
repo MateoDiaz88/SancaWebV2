@@ -35,6 +35,21 @@ export class EventosService {
     }));
   }
 
+  /**
+   * Próximos eventos del protagonista: los generales (rama null) y los de su rama.
+   * El filtro vive acá para que el componente no tenga que conocer la regla.
+   */
+  async listarProximos(rama: string | null, limite = 5): Promise<Evento[]> {
+    // Fecha local: con toISOString() en UTC-3 se adelantaba un día de noche.
+    const ahora = new Date();
+    const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+    const eventos = await this.listar(hoy, '9999-12-31');
+
+    return eventos
+      .filter(e => e.rama === null || e.rama === rama)
+      .slice(0, limite);
+  }
+
   async crear(d: EventoForm) {
     const { error } = await this.client.from('eventos').insert(this.aFila(d));
     if (error) throw error;

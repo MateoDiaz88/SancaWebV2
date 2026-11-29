@@ -1,0 +1,65 @@
+<section class="guia">
+    <header class="page-head">
+        <h1>Guía rápida</h1>
+        <p>Respuestas a las preguntas más comunes del grupo.</p>
+    </header>
+
+    <div class="lista">
+        <details>
+            <summary><svg lucideCalendar></svg> ¿Cómo confirmo si voy a un evento?</summary>
+            <p>
+                Entrá a <strong>Mis eventos</strong> o al <strong>Calendario</strong> y tocá
+                "Voy" o "No voy". Podés cambiar la respuesta hasta que termine el evento.
+            </p>
+            <button type="button" class="btn-ghost" (click)="ir.emit('mis-eventos')">
+                Ir a Mis eventos <svg lucideArrowRight></svg>
+            </button>
+        </details>
+
+        <details>
+            <summary><svg lucideWallet></svg> ¿Cuándo se paga la cuota?</summary>
+            <p>
+                El ciclo va de marzo a diciembre. En <strong>Mis cuotas</strong> ves cada mes
+                como pagada, pendiente o vencida, y el monto que fijó el grupo.
+            </p>
+            <button type="button" class="btn-ghost" (click)="ir.emit('cuotas')">
+                Ir a Mis cuotas <svg lucideArrowRight></svg>
+            </button>
+        </details>
+
+        <details>
+            <summary><svg lucideBell></svg> ¿Dónde veo los avisos?</summary>
+            <p>
+                En la campanita de la esquina superior derecha y en la sección
+                <strong>Avisos</strong> del Inicio. Los avisos importantes se marcan aparte.
+            </p>
+        </details>
+
+        <details>
+            <summary><svg lucideUserRound></svg> ¿Cómo cambio mi correo o contraseña?</summary>
+            <p>
+                Desde <strong>Perfil</strong>. Para cambiar el correo o la contraseña
+                te pedimos confirmar la contraseña actual.
+            </p>
+            <button type="button" class="btn-ghost" (click)="ir.emit('perfil')">
+                Ir a Perfil <svg lucideArrowRight></svg>
+            </button>
+        </details>
+
+        <details>
+            <summary><svg lucideCalendar></svg> ¿Por qué no veo el año de nacimiento de mis compañeros?</summary>
+            <p>
+                Por privacidad: el calendario solo muestra el día y el mes de cada cumpleaños,
+                nunca el año ni otros datos personales.
+            </p>
+        </details>
+
+        <details>
+            <summary><svg lucideBell></svg> ¿A quién aviso si algo no funciona?</summary>
+            <p>
+                Escribinos desde la sección <strong>Contactanos</strong> de la portada
+                del sitio y contanos qué te pasó.
+            </p>
+        </details>
+    </div>
+</section>

@@ -1,0 +1,49 @@
+<section class="mi-equipo">
+    <header class="page-head">
+        <h1>Mi equipo</h1>
+        <p>Conocé a tu equipo y a quienes lo integran.</p>
+    </header>
+
+    @if (cargando()) {
+    <div class="estado">
+        <span class="spinner"></span> Cargando tu equipo...
+    </div>
+    } @else if (error()) {
+    <p class="error-banner" role="alert">{{ error() }}</p>
+    } @else if (equipo(); as equipo) {
+    <article class="card equipo-card">
+        <div class="equipo-head" [style.--color]="equipo.color">
+            <div class="escudo"><svg lucideUsers></svg></div>
+            <div>
+                <h2>Equipo {{ equipo.nombre }}</h2>
+                <span>{{ equipo.integrantes.length }} integrantes</span>
+            </div>
+        </div>
+
+        <ul class="integrantes">
+            @for (integrante of equipo.integrantes; track integrante.id) {
+            <li [class.yo]="esYo(integrante.id)">
+                <span class="avatar" [style.background]="equipo.color">
+                    {{ iniciales(integrante.nombre, integrante.apellido) }}
+                </span>
+                <div class="datos">
+                    <strong>
+                        {{ integrante.nombre }} {{ integrante.apellido }}
+                        @if (esYo(integrante.id)) { <small>(vos)</small> }
+                    </strong>
+                    <span [class]="'rol rol-' + integrante.rol">
+                        @if (integrante.rol === 'guia') { <svg lucideCrown></svg> }
+                        @if (integrante.rol === 'subguia') { <svg lucideShieldCheck></svg> }
+                        {{ etiquetaRol(integrante.rol) }}
+                    </span>
+                </div>
+            </li>
+            } @empty {
+            <li class="vacio">Todavía no hay integrantes en tu equipo.</li>
+            }
+        </ul>
+    </article>
+    } @else {
+    <div class="card estado">Todavía no tenés un equipo asignado.</div>
+    }
+</section>
