@@ -10,11 +10,12 @@ import { AuthService } from '../../services/auth-service/auth-service';
 import { Calendario } from '../../components/calendario/calendario';
 import { Avisos } from '../../components/avisos/avisos';
 import { RamaService } from '../../services/rama-service/rama-service';
+import { PushToggle } from '../../components/push-toggle/push-toggle';
 
 
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos],
+  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos, PushToggle],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })

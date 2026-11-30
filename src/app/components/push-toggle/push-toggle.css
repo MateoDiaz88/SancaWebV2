@@ -1,0 +1,81 @@
+:host {
+    display: block;
+}
+
+.push-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #5e1f33;
+    color: #fff;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+small {
+    color: #8a7880;
+    font-size: .78rem;
+}
+
+/* Versión del sidebar del panel admin. */
+.compacto {
+    width: 100%;
+
+    button {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 14px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, .2);
+        color: #fff;
+        font-weight: 400;
+
+        &:hover {
+            background: rgba(255, 255, 255, .08);
+        }
+    }
+
+    small {
+        color: rgba(255, 255, 255, .7);
+    }
+}
+
+/* En mobile el footer del admin es una fila compacta: queda solo el ícono. */
+@media (max-width: 860px) {
+    .compacto {
+        width: auto;
+
+        button {
+            width: auto;
+            gap: 0;
+            padding: 9px;
+            font-size: 0;
+        }
+
+        small {
+            display: none;
+        }
+    }
+}

@@ -44,6 +44,5 @@ __screenshots__/
 Thumbs.db
 
 
-# enviroments
+# environments (se crean al clonar; ver README)
 /src/environments/*.ts
-!/src/environments/*.example.ts

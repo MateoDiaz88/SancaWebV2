@@ -1,12 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../supabase-service/supabase-service';
 import { Aviso } from '../../entitys/avisos.interface';
+import { PushService } from '../push-service/push-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AvisosService {
   supabaseService = inject(SupabaseService);
+  private pushService = inject(PushService);
 
 
   async cargarAvisos(rama: string | null): Promise<Aviso[]> {
@@ -42,6 +44,13 @@ export class AvisosService {
       .insert(aviso);
 
     if (error) throw error;
+
+    // Push best-effort: el aviso ya quedó guardado, un fallo del envío no lo deshace.
+    void this.pushService.enviar({
+      titulo: aviso.importante ? `Importante: ${aviso.titulo}` : aviso.titulo,
+      cuerpo: aviso.texto,
+      rama: aviso.rama,
+    }).catch(() => {});
   }
 
 

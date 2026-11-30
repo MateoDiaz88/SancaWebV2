@@ -1,0 +1,12 @@
+<div class="push-toggle" [class.compacto]="compacto()">
+    <button type="button" [disabled]="cargando() || !push.soportado" (click)="alternar()">
+        @if (push.activo()) { <svg lucideBellOff></svg> Desactivar notificaciones }
+        @else { <svg lucideBell></svg> Activar notificaciones }
+    </button>
+
+    @if (!push.soportado) {
+    <small>Este navegador no admite notificaciones push.</small>
+    } @else if (mensaje()) {
+    <small>{{ mensaje() }}</small>
+    }
+</div>

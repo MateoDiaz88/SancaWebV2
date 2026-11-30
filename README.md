@@ -134,10 +134,11 @@ Antes de compilar tienen que existir `src/environments/environment.ts` y `src/en
 export const environment = {
     supabaseUrl: 'https://...supabase.co',
     supabaseKey: 'sb_publishable_...',
+    vapidPublicKey: '...',   // clave pública VAPID del push web
 };
 ```
 
-`angular.json` reemplaza `environment.ts` por `environment.development.ts` en el build de desarrollo: si falta ese archivo, `npm start` falla. Son archivos locales y conviene **no versionarlos** (agregarlos a `.gitignore` y crearlos al clonar). La clave de servicio (`service_role`) nunca va al frontend.
+`angular.json` reemplaza `environment.ts` por `environment.development.ts` en el build de desarrollo: si falta ese archivo, `npm start` falla. Están excluidos del repo (`.gitignore`): hay que crearlos al clonar. La clave de servicio (`service_role`) nunca va al frontend.
 
 La URL y la clave pública (anon) de Supabase están en `src/environments/`. La clave anon es pública a propósito: lo que protege los datos son las políticas RLS y las funciones del servidor, no esa clave. La clave de servicio (`service_role`) solo existe dentro de las Edge Functions, como variable de entorno de Supabase, y nunca se sube al repo.
 
@@ -145,8 +146,8 @@ La URL y la clave pública (anon) de Supabase están en `src/environments/`. La 
 
 Las tablas (`perfiles`, `ramas`, `equipos`, `cuotas`, `cuotas_config`, `eventos`, `avisos`) y sus políticas RLS se crearon desde el panel de Supabase. Además hay que:
 
-1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql` y `supabase/sql/mi_equipo.sql` (una vez cada uno).
-2. Subir las tres Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las otras dos validan el token ellas mismas con `auth.getUser()`.
+1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql`, `supabase/sql/mi_equipo.sql` y `supabase/sql/push_subscriptions.sql` (una vez cada uno).
+2. Subir las Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`, `registrar-push`, `enviar-push`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las demás validan el token ellas mismas con `auth.getUser()`.
 
 Si una función o un SQL no está creado, la página devuelve un 404 o un error de "function not found": no es un problema del código sino que falta crearlo en Supabase.
 
@@ -280,14 +281,21 @@ classDiagram
   - Editar un usuario desde el panel de admin todavía no guarda los cambios.
   - Guardar en `supabase/sql/` el SQL de todas las tablas y políticas, para poder recrear la base desde el repo.
   - Bajar el tamaño del bundle inicial (hoy supera el presupuesto de 500 kB que marca Angular).
-  - Sacar los archivos de entorno del repositorio (ver "Archivos de entorno").
 
-### Notificaciones push (acordado, aún no implementado)
+### Notificaciones push (implementado)
 
-- **Cuándo**: avisos nuevos y eventos nuevos (no hay recordatorios programados de cuotas ni cumpleaños).
-- **Activación**: un botón en Mi perfil; el permiso se pide solo desde un clic del usuario.
-- **Service worker**: mínimo, en `public/sw.js` (solo `push` y `notificationclick`), sin Angular PWA ni caché offline.
-- **Build**: hay que agregar `public` a `assets` en `angular.json`; hoy `assets` solo copia `src/assets`, así que `sw.js` no se publicaría.
-- **VAPID**: par de claves; la pública va al entorno local y la privada queda como secreto de Supabase (`VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Ninguna de las dos se sube al repo.
-- **Supabase**: tabla `push_subscriptions` (usuario + endpoint + claves) con RLS por usuario, y dos Edge Functions: `registrar-push` (alta/baja) y `enviar-push` (valida que quien llama sea admin y filtra por rama).
-- **Limitaciones**: en iOS el push web requiere que la página esté agregada a la pantalla de inicio (iOS 16.4+). El admin no tiene la sección Mi perfil: si también tiene que recibir push, el botón debe repetirse en `/admin` o en el nav.
+- **Cuándo**: solo avisos nuevos y eventos nuevos; no hay recordatorios de cuotas ni cumpleaños.
+- **Activación**: un botón en Mi perfil y otro en el sidebar del panel admin (el admin no tiene Mi perfil). El permiso se pide solo desde el clic del usuario.
+- **Service worker**: `public/sw.js`, mínimo (`push` y `notificationclick`), sin Angular PWA ni caché offline. `public` está agregado a `assets` en `angular.json` para que se publique en la raíz.
+- **Envío**: best-effort al crear avisos/eventos. Si la Edge Function falla, la operación principal ya se guardó y sigue normal.
+- **Supabase**: la tabla `push_subscriptions` tiene RLS y solo se escribe desde `registrar-push`; `enviar-push` valida que quien llama sea admin, filtra por rama (null = todos) y descarta suscripciones vencidas.
+- **Limitaciones**: en iOS el push web requiere que la página esté agregada a la pantalla de inicio (iOS 16.4+).
+
+Para configurarlo en otro proyecto:
+
+1. Generar el par VAPID con `npx web-push generate-vapid-keys`.
+2. Poner la clave pública en `vapidPublicKey` de ambos archivos de `src/environments/`.
+3. Guardar la privada como secreto: `supabase secrets set VAPID_PUBLIC_KEY='...' VAPID_PRIVATE_KEY='...' VAPID_SUBJECT='mailto:tu-correo@dominio.com'`.
+4. Correr `supabase/sql/push_subscriptions.sql` y subir `registrar-push` y `enviar-push` (Verify JWT desactivado).
+
+Ninguna clave privada se guarda en el repo.

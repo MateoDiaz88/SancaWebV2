@@ -442,3 +442,15 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/actualizar-mi-perfil/deno.json"
 entrypoint = "./functions/actualizar-mi-perfil/index.ts"
+
+[functions.registrar-push]
+enabled = true
+verify_jwt = false
+import_map = "./functions/registrar-push/deno.json"
+entrypoint = "./functions/registrar-push/index.ts"
+
+[functions.enviar-push]
+enabled = true
+verify_jwt = false
+import_map = "./functions/enviar-push/deno.json"
+entrypoint = "./functions/enviar-push/index.ts"

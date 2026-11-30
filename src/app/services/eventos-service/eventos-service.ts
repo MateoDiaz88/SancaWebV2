@@ -1,12 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../supabase-service/supabase-service';
 import { Evento, EventoForm, FilaAsistencia, RespuestaAsistencia } from '../../entitys/evento.interface';
+import { PushService } from '../push-service/push-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EventosService {
   private client = inject(SupabaseService).supabase;
+  private pushService = inject(PushService);
   private columnas =
     'id, titulo, descripcion, tipo, lugar, rama, creado_por, fecha, fechaFin:fecha_fin, hora';
 
@@ -53,6 +55,14 @@ export class EventosService {
   async crear(d: EventoForm) {
     const { error } = await this.client.from('eventos').insert(this.aFila(d));
     if (error) throw error;
+
+    // Solo eventos nuevos (no ediciones). El push es best-effort: no falla si no se envía.
+    const fecha = `${d.fecha}${d.hora ? ` ${d.hora}` : ''}`;
+    void this.pushService.enviar({
+      titulo: 'Nuevo evento',
+      cuerpo: `${d.titulo} — ${fecha}${d.lugar ? ` · ${d.lugar}` : ''}`,
+      rama: d.rama,
+    }).catch(() => {});
   }
 
   async actualizar(id: string, d: EventoForm) {

@@ -5,6 +5,7 @@ import { LucideEye, LucideEyeClosed } from '@lucide/angular';
 import { AuthService } from '../../services/auth-service/auth-service';
 import { UsuariosService } from '../../services/usuarios-service/usuarios-service';
 import { NotificacionService } from '../../services/notificacion-service/notificacion-service';
+import { PushToggle } from '../push-toggle/push-toggle';
 
 // las dos contraseñas nuevas tienen que coincidir
 const coinciden = (g: AbstractControl): ValidationErrors | null =>
@@ -12,7 +13,7 @@ const coinciden = (g: AbstractControl): ValidationErrors | null =>
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [ReactiveFormsModule, LucideEye, LucideEyeClosed],
+  imports: [ReactiveFormsModule, LucideEye, LucideEyeClosed, PushToggle],
   templateUrl: './mi-perfil.html',
   styleUrl: './mi-perfil.css',
 })
