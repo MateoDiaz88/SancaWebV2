@@ -138,7 +138,7 @@ export const environment = {
 };
 ```
 
-`angular.json` reemplaza `environment.ts` por `environment.development.ts` en el build de desarrollo: si falta ese archivo, `npm start` falla. Están excluidos del repo (`.gitignore`): hay que crearlos al clonar. La clave de servicio (`service_role`) nunca va al frontend.
+`angular.json` reemplaza `environment.ts` por `environment.development.ts` en el build de desarrollo: si falta ese archivo, `npm start` falla. Están excluidos del repo (`.gitignore`): hay que crearlos al clonar, o dejar que los genere `npm run build` a partir de las variables de Vercel. La clave de servicio (`service_role`) nunca va al frontend.
 
 La URL y la clave pública (anon) de Supabase están en `src/environments/`. La clave anon es pública a propósito: lo que protege los datos son las políticas RLS y las funciones del servidor, no esa clave. La clave de servicio (`service_role`) solo existe dentro de las Edge Functions, como variable de entorno de Supabase, y nunca se sube al repo.
 
@@ -154,6 +154,9 @@ Si una función o un SQL no está creado, la página devuelve un 404 o un error 
 ### Vercel
 
 - Framework: Angular. Build Command: `npm run build`. El resultado queda en `dist/sanca-web/browser`.
+- Antes de compilar, `npm run build` ejecuta `scripts/generar-environments.mjs`, que crea los dos archivos de `src/environments/` desde las variables de Vercel.
+- Variables a cargar en Vercel (son públicas): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (la publishable/anon) y `VAPID_PUBLIC_KEY`.
+- La clave privada VAPID **no** va a Vercel: es un secreto de Supabase. Tampoco va la clave `service_role`.
 
 ## Seguridad
 
