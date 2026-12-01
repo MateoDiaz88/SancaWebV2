@@ -17,6 +17,26 @@
             rgba(20, 25, 15, 0.55) 45%,
             rgba(20, 25, 15, 0.20) 75%,
             transparent 100%);
+
+    animation: nav-entrar .6s ease-out both;
+}
+
+@keyframes nav-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-bar-container {
+        animation: none;
+    }
 }
 
 .home img {

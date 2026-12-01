@@ -29,7 +29,7 @@
   <section class="quienes-somos" id="quienes-somos">
 
     <!-- Título -->
-    <div class="quienes-titulo">
+    <div class="quienes-titulo" appReveal>
       <h2>¿Quiénes somos?</h2>
     </div>
 
@@ -37,7 +37,7 @@
     <div class="quienes-contenido">
 
       <!-- Texto -->
-      <div class="quienes-texto">
+      <div class="quienes-texto" appReveal>
         <p>
           Somos el <strong>Grupo Scout San Cayetano N°741</strong>, fundado el
           <strong>4 de junio del 2000</strong>, dedicado a la educación y
@@ -52,7 +52,7 @@
       </div>
 
       <!-- Mapa -->
-      <div class="mapa">
+      <div class="mapa" appReveal>
         <iframe
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2317.3238055826973!2d-58.42360077805366!3d-34.77597286740862!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcd2599fd34e6b%3A0x54c4dd47e1334f4b!2sGrupo%20Scout%20San%20Cayetano%20N%C2%B0741!5e0!3m2!1ses!2sar!4v1768586577209!5m2!1ses!2sar"
           title="Ubicación del Grupo Scout San Cayetano"
@@ -68,12 +68,12 @@
   <!-- PRÓXIMOS EVENTOS: si no hay ninguno (o falla la carga) la sección no se muestra -->
   @if (eventos().length) {
   <section class="eventos" id="eventos">
-    <h2>Próximos eventos</h2>
-    <p class="eventos-bajada">Actividades abiertas a familias, amigos y a quien quiera conocernos.</p>
+    <h2 appReveal>Próximos eventos</h2>
+    <p class="eventos-bajada" appReveal>Actividades abiertas a familias, amigos y a quien quiera conocernos.</p>
 
     <div class="eventos-grilla">
       @for (evento of eventos(); track evento.id) {
-      <article class="evento">
+      <article class="evento" appReveal>
         <div class="evento-foto">
           <img [src]="evento.foto_url" alt="" loading="lazy">
           <time class="evento-fecha" [attr.datetime]="evento.fecha">
@@ -93,7 +93,7 @@
 
   <!-- CONTACTO -->
   <section class="contacto" id="contacto">
-    <div class="contacto-panel">
+    <div class="contacto-panel" appReveal>
 
       <div class="contacto-info">
         <span class="contacto-etiqueta">Contacto</span>
@@ -179,7 +179,7 @@
     </div>
   </section>
 
-  <footer class="pie">
+  <footer class="pie" appReveal>
     <img class="pie-logo" src="assets/img/logos/san-cayetano-vertical-blanco.svg" alt="Grupo Scout San Cayetano">
     <p class="pie-nombre">N°741 · Lomas de Zamora</p>
 

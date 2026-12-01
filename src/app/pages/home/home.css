@@ -19,18 +19,42 @@
   min-height: 100svh;
   padding: 0 1.5rem 6rem;
   box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2a111d;
+}
 
-  /* el degradé va en el mismo fondo: arriba casi transparente (se ven las caras), abajo oscuro (se lee el texto) */
+/* Fondo aparte para poder animar el zoom sin mover el texto */
+.portada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  /* arriba casi transparente (se ven las caras), abajo oscuro (se lee el texto) */
   background:
     linear-gradient(to bottom, rgba(20, 10, 15, .15) 0%, rgba(20, 10, 15, .25) 45%, rgba(20, 10, 15, .85) 100%),
     url('/assets/img/SANCA.jpg') center / cover no-repeat;
+
+  animation: portada-zoom 1.8s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .portada-contenido {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
   color: #fff;
+}
+
+/* Entrada escalonada: etiqueta -> título -> bajada -> botones */
+.portada-contenido > * {
+  animation: subir-aparecer .7s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.portada-etiqueta {
+  animation-delay: .12s;
 }
 
 .portada-etiqueta {
@@ -49,6 +73,7 @@
   font-weight: 800;
   line-height: 1.05;
   text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+  animation-delay: .24s;
 }
 
 /* "SanCa" en rosa claro: se lee sobre la foto y mantiene el tono bordó del grupo */
@@ -62,6 +87,7 @@
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   line-height: 1.6;
   color: rgba(255, 255, 255, .88);
+  animation-delay: .38s;
 }
 
 .portada-acciones {
@@ -69,6 +95,7 @@
   flex-wrap: wrap;
   gap: .75rem;
   margin-top: 2rem;
+  animation-delay: .52s;
 }
 
 .btn-portada {
@@ -104,6 +131,7 @@
 /* flechita que invita a bajar */
 .portada-flecha {
   position: absolute;
+  z-index: 1;
   left: 50%;
   bottom: 1.5rem;
   display: grid;
@@ -113,12 +141,27 @@
   translate: -50% 0;
   color: #fff;
   opacity: .8;
-  animation: rebote 2s ease-in-out infinite;
+  animation: rebote 2s ease-in-out infinite, flecha-aparecer .6s ease .9s both;
 }
 
 .portada-flecha svg {
   width: 28px;
   height: 28px;
+}
+
+@keyframes portada-zoom {
+  from { transform: scale(1.08); opacity: .65; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes subir-aparecer {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes flecha-aparecer {
+  from { opacity: 0; }
+  to { opacity: .8; }
 }
 
 @keyframes rebote {
@@ -127,8 +170,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portada::before,
+  .portada-contenido > *,
   .portada-flecha {
     animation: none;
+  }
+
+  .portada-flecha {
+    opacity: .8;
   }
 }
 
@@ -175,6 +224,7 @@
 
 .quienes-texto {
   width: 100%;
+  --reveal-delay: 80ms;
 }
 
 .quienes-texto p {
@@ -191,6 +241,7 @@
 .mapa {
   width: 100%;
   aspect-ratio: 16 / 9;
+  --reveal-delay: 160ms;
 
   overflow: hidden;
   border-radius: 0.75rem;
@@ -231,6 +282,9 @@
   /* en celular el texto ocupa más alto de la foto: el degradé oscurece desde más arriba */
   .portada {
     padding: 0 1.25rem 5.5rem;
+  }
+
+  .portada::before {
     background:
       linear-gradient(to bottom, rgba(20, 10, 15, .2) 0%, rgba(20, 10, 15, .6) 30%, rgba(20, 10, 15, .9) 100%),
       url('/assets/img/SANCA.jpg') center / cover no-repeat;
@@ -283,6 +337,7 @@
 .eventos-bajada {
   margin: 0 0 2.5rem;
   color: #6f5c66;
+  --reveal-delay: 80ms;
 }
 
 /* 1 a 3 tarjetas que se acomodan solas; con una sola no se estira de punta a punta */
@@ -311,6 +366,9 @@
   transform: translateY(-4px);
   box-shadow: 0 16px 40px rgba(90, 39, 66, .14);
 }
+
+.evento:nth-child(2) { --reveal-delay: 90ms; }
+.evento:nth-child(3) { --reveal-delay: 180ms; }
 
 .evento-foto {
   position: relative;
@@ -392,6 +450,7 @@
 .contacto-panel {
   display: grid;
   grid-template-columns: 1fr;
+  --reveal-y: 24px;
   max-width: 64rem;
   margin: 0 auto;
   border-radius: 1.25rem;

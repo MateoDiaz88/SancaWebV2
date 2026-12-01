@@ -5,12 +5,13 @@ import { LucideChevronDown, LucideMail, LucideMapPin, LucideMessageCircle } from
 import { ContactoService } from '../../services/contacto-service/contacto-service';
 import { EventosPublicosService } from '../../services/eventos-publicos-service/eventos-publicos-service';
 import { EventoPublico } from '../../entitys/evento-publico.interface';
+import { Reveal } from '../../shared/reveal/reveal';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, LucideMapPin, LucideChevronDown, LucideMail, LucideMessageCircle],
+  imports: [RouterLink, ReactiveFormsModule, LucideMapPin, LucideChevronDown, LucideMail, LucideMessageCircle, Reveal],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

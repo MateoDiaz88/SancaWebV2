@@ -168,6 +168,22 @@
     width: 100%;
 }
 
+/* Cambio de sección: apenas un fundido para no distraer */
+.content > * {
+    animation: panel-entrar .28s ease-out;
+}
+
+@keyframes panel-entrar {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content > * {
+        animation: none;
+    }
+}
+
 .page-head {
     display: flex;
     justify-content: space-between;

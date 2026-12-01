@@ -100,3 +100,26 @@ body {
     background: var(--crema);
   }
 }
+
+
+/* Revelado al hacer scroll (ver directiva Reveal) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 18px), 0);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, .7, .25, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
