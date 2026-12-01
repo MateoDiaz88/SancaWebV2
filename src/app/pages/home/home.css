@@ -280,12 +280,11 @@
   text-align: center;
 }
 
-/* grilla que se acomoda sola: 1 tarjeta por fila en celular, varias en compu */
+/* una tarjeta debajo de la otra: primero "Dónde estamos" y abajo el formulario */
 .contacto-tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1.25rem;
-  max-width: 72rem;
+  max-width: 40rem;
   margin: 0 auto;
 }
 
@@ -388,6 +387,50 @@
 .contacto-form button:disabled {
   opacity: .6;
   cursor: default;
+}
+
+/* PIE */
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: 2rem 1.5rem;
+  background: #5A2742;
+  color: #fff;
+  text-align: center;
+}
+
+.pie-nombre {
+  margin: 0;
+  font-size: .9rem;
+  opacity: .85;
+}
+
+.pie-redes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.pie-redes a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pie-redes a:hover {
+  text-decoration: underline;
+}
+
+.pie-redes svg {
+  width: 22px;
+  height: 22px;
 }
 
 @media (max-width: 480px) {
