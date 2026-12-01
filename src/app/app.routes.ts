@@ -11,6 +11,11 @@ export const routes: Routes = [
         path: "",
         loadComponent: () => import("./pages/home/home").then(m => m.Home)
     },
+    // Línea de tiempo pública con la historia del grupo.
+    {
+        path: "historia",
+        loadComponent: () => import("./pages/historia/historia").then(m => m.Historia)
+    },
     {
         path: "login",
         loadComponent: () => import("./pages/login/login").then(m => m.Login)

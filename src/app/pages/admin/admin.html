@@ -29,6 +29,10 @@
                 <svg lucidePartyPopper></svg> <span>Eventos<span class="solo-desktop"> públicos</span></span>
             </button>
 
+            <button [class.active]="seccion() === 'historia'" (click)="seccion.set('historia')">
+                <svg lucideMilestone></svg> Historia
+            </button>
+
         </nav>
 
         <div class="sidebar-footer">
@@ -180,6 +184,10 @@
 
         @if (seccion() === 'eventos-publicos') {
         <app-eventos-publicos-admin />
+        }
+
+        @if (seccion() === 'historia') {
+        <app-historia-admin />
         }
 
     </main>

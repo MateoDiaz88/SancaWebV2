@@ -36,6 +36,18 @@
         </details>
 
         <details>
+            <summary><svg lucideFileText></svg> ¿Dónde veo los materiales de mi rama?</summary>
+            <p>
+                Entrá a <strong>Materiales</strong>. Los educadores suben apuntes e imágenes y
+                deciden si son solo para educadores o si también los pueden descargar los
+                protagonistas de la rama.
+            </p>
+            <button type="button" class="btn-ghost" (click)="ir.emit('materiales')">
+                Ir a Materiales <svg lucideArrowRight></svg>
+            </button>
+        </details>
+
+        <details>
             <summary><svg lucideUserRound></svg> ¿Cómo cambio mi correo o contraseña?</summary>
             <p>
                 Desde <strong>Perfil</strong>. Para cambiar el correo o la contraseña

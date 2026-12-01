@@ -1,8 +1,9 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideBan, LucideCalendar, LucideDollarSign, LucideHouse, LucideLogOut, LucideMegaphone, LucidePartyPopper, LucidePencil, LucideSearch, LucideUserPlus, LucideUsers, LucideWallet } from '@lucide/angular';
+import { LucideBan, LucideCalendar, LucideDollarSign, LucideHouse, LucideLogOut, LucideMegaphone, LucideMilestone, LucidePartyPopper, LucidePencil, LucideSearch, LucideUserPlus, LucideUsers, LucideWallet } from '@lucide/angular';
 import { EventosPublicosAdmin } from '../../components/eventos-publicos-admin/eventos-publicos-admin';
+import { HistoriaAdmin } from '../../components/historia-admin/historia-admin';
 import { Usuario } from '../../entitys/usuario.interface';
 import { UsuarioForm, UsuarioFormValue } from '../../components/usuario-form/usuario-form';
 import { Cuotas } from '../../components/cuotas/cuotas';
@@ -16,7 +17,7 @@ import { PushToggle } from '../../components/push-toggle/push-toggle';
 
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos, PushToggle, EventosPublicosAdmin, LucidePartyPopper],
+  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos, PushToggle, EventosPublicosAdmin, LucidePartyPopper, HistoriaAdmin, LucideMilestone],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -38,7 +39,7 @@ export class Admin implements OnInit {
   // SIGNAL = Es un primitivo reactivo que actua como un contenedor de un valor que notifica a sus consumidores cuando dicho valor es modificado
   // Es decir que es reactiva. Angular sabe exactamente en que parte del codigo o de la plantilla se usa esta señal.
   // en este caso la uso para navegar por el panel, cuando el usuario toca una opcion en el sidebar, automaticamente cambia el valor del signal y me lleva a la pantalla correspondiente 
-  seccion = signal<'usuarios' | 'form' | "cuotas" | "calendario" | "avisos" | "eventos-publicos">('usuarios');
+  seccion = signal<'usuarios' | 'form' | "cuotas" | "calendario" | "avisos" | "eventos-publicos" | "historia">('usuarios');
 
   usuarioEditando = signal<Usuario | null>(null);
   guardando = signal(false);

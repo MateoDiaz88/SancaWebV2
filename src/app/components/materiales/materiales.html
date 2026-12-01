@@ -1,0 +1,154 @@
+<section class="materiales">
+    <header class="page-head">
+        <div>
+            <h1>Materiales</h1>
+            <p>Apuntes, planillas y fotos compartidas con la rama {{ ramaLabel() }}.</p>
+        </div>
+    </header>
+
+    @if (puedeSubir()) {
+    <form class="subida card" [formGroup]="form" (ngSubmit)="subir(archivoInput)">
+        <div class="subida-titulo">
+            <span class="eyebrow">COMPARTIR</span>
+            <h2>Subir material</h2>
+            <p>PDF, JPG, PNG o WEBP. Hasta 10 MB por archivo.</p>
+        </div>
+
+        <div class="campos">
+            <label class="campo">
+                <span>Título</span>
+                <input type="text" formControlName="titulo" maxlength="100" placeholder="Ej.: Cronograma de campamento">
+                @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+                <small class="error">Poné un título de al menos 3 letras.</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Descripción <small>(opcional)</small></span>
+                <textarea formControlName="descripcion" rows="2" maxlength="500"
+                    placeholder="Una línea para saber de qué se trata"></textarea>
+            </label>
+
+            <label class="campo archivo">
+                <span>Archivo</span>
+                <input #archivoInput type="file" [accept]="tiposAceptados" (change)="elegirArchivo($event)">
+                @if (archivo()) {
+                <small class="archivo-elegido">{{ archivo()!.name }}</small>
+                }
+                @if (errorArchivo()) {
+                <small class="error">{{ errorArchivo() }}</small>
+                }
+            </label>
+        </div>
+
+        <label class="audiencia">
+            <input type="checkbox" formControlName="visibleProtagonistas">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="audiencia-texto">
+                <strong>También para protagonistas</strong>
+                <small>
+                    Si lo dejás apagado, solo lo ven los educadores de {{ ramaLabel() }}.
+                </small>
+            </span>
+        </label>
+
+        <button type="submit" class="btn-primary" [disabled]="guardando() || !archivo()">
+            @if (guardando()) {
+            <span class="spinner"></span> Subiendo...
+            } @else {
+            <svg lucideUpload></svg> Subir material
+            }
+        </button>
+    </form>
+    }
+
+    @if (error()) {
+    <div class="error-general" role="alert">{{ error() }}</div>
+    }
+
+    @if (cargando()) {
+    <div class="estado-carga">
+        <span class="spinner"></span>
+        <p>Cargando materiales...</p>
+    </div>
+    } @else {
+    <div class="lista">
+        @for (material of materiales(); track material.id) {
+        <article class="material card">
+            <div class="icono">
+                @if (esImagen(material)) {
+                <svg lucideFileImage></svg>
+                } @else {
+                <svg lucideFileText></svg>
+                }
+            </div>
+
+            <div class="info">
+                <div class="info-head">
+                    <h3>{{ material.titulo }}</h3>
+                    <span class="audiencia-badge" [class.publica]="material.visible_protagonistas">
+                        @if (material.visible_protagonistas) {
+                        <svg lucideUsers></svg> Protagonistas
+                        } @else {
+                        <svg lucideLock></svg> Solo educadores
+                        }
+                    </span>
+                </div>
+
+                @if (material.descripcion) {
+                <p>{{ material.descripcion }}</p>
+                }
+
+                <small class="detalles">
+                    {{ material.archivo_nombre }} · {{ tamano(material.bytes) }}
+                </small>
+            </div>
+
+            <div class="acciones">
+                <button type="button" class="btn-descargar" (click)="descargar(material)"
+                    [disabled]="accionId() === material.id" title="Descargar archivo">
+                    @if (accionId() === material.id) {
+                    <span class="spinner"></span>
+                    } @else {
+                    <svg lucideDownload></svg>
+                    }
+                    <span>Descargar</span>
+                </button>
+
+                @if (puedeBorrar(material)) {
+                <button type="button" class="btn-borrar" (click)="pedirBorrar(material)"
+                    [disabled]="accionId() === material.id" title="Borrar material" aria-label="Borrar material">
+                    <svg lucideTrash2></svg>
+                </button>
+
+                @if (confirmandoId() === material.id) {
+                <div class="confirmar">
+                    <span>¿Borrar este material?</span>
+                    <div>
+                        <button type="button" class="confirmar-si" (click)="borrar(material)"
+                            [disabled]="accionId() === material.id">Borrar</button>
+                        <button type="button" class="confirmar-no" (click)="pedirBorrar(material)">
+                            <svg lucideX></svg> Cancelar
+                        </button>
+                    </div>
+                </div>
+                }
+                }
+            </div>
+        </article>
+        } @empty {
+        <div class="empty-state card">
+            <svg lucideFileText></svg>
+            <h3>Todavía no hay materiales</h3>
+            <p>
+                @if (puedeSubir()) {
+                Subí el primer apunte o imagen para la rama.
+                } @else {
+                Cuando los educadores compartan materiales, van a aparecer acá.
+                }
+            </p>
+        </div>
+        }
+    </div>
+    }
+</section>

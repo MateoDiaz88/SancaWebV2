@@ -1,6 +1,6 @@
 # SancaWeb
 
-Sitio web del Grupo Scout San Cayetano. Tiene una portada pública con la información del grupo y un panel privado según el rol: los **protagonistas** ven sus cuotas, el calendario con los cumpleaños de su rama y confirman si van a cada evento; los **educadores** arman los equipos de su rama y ven quién confirmó asistencia; el **admin** da de alta usuarios, cobra cuotas, carga eventos y publica avisos.
+Sitio web del Grupo Scout San Cayetano. Tiene una portada pública con la información del grupo, una línea de tiempo con su historia y un panel privado según el rol: los **protagonistas** ven sus cuotas, el calendario con los cumpleaños de su rama y confirman si van a cada evento; los **educadores** arman los equipos de su rama y ven quién confirmó asistencia; el **admin** da de alta usuarios, cobra cuotas, carga eventos, publica avisos y agrega hitos a la historia.
 
 Hecho con Angular 21 y Supabase (base de datos PostgreSQL, autenticación y Edge Functions).
 
@@ -16,7 +16,7 @@ Centralizar la organización del grupo scout: que cada familia sepa qué cuotas 
 
 | Actor | Qué le da o qué recibe del sistema |
 |---|---|
-| Visitante | Ve la portada (quiénes somos, ramas, contacto) e inicia sesión. |
+| Visitante | Ve la portada (quiénes somos, ramas, contacto), la línea de tiempo de la historia e inicia sesión. |
 | Protagonista | Ve su inicio, sus cuotas, el calendario de su rama con los cumpleaños, confirma asistencia, recibe notificaciones y edita su perfil. |
 | Educador | Ve el calendario y la lista de asistencia de su rama, y arma los equipos de su rama (guía, subguía, integrantes). |
 | Admin | Registra y desactiva usuarios, cobra cuotas y fija el monto, carga eventos y publica avisos. |
@@ -42,6 +42,7 @@ Centralizar la organización del grupo scout: que cada familia sepa qué cuotas 
 | 11 | El protagonista abre la campanita | Protagonista | Junta avisos, próximos eventos, cumpleaños de la rama y cuotas, y marca como nuevas las posteriores a la última vez que la abrió. |
 | 12 | El protagonista edita su perfil | Protagonista | `actualizar-mi-perfil` cambia nombre, apellido, correo o contraseña; para cambiar correo o contraseña pide la contraseña actual. |
 | 13 | El educador arma los equipos de su rama | Educador | Crea, edita o borra equipos y asigna integrantes con su rol (guía, subguía, integrante). |
+| 14 | El admin agrega un hito a la historia | Admin | Guarda el hito (con foto opcional) y aparece en la línea de tiempo pública `/historia`, ordenado por fecha. |
 
 ### Entorno de desarrollo
 
@@ -58,15 +59,18 @@ SancaWebV2/
 │   ├── environments/           ← URL y clave pública (anon) de Supabase
 │   ├── assets/img/             ← logos, fotos, escudos de las ramas y favicon.png/.ico (logo circular del nav)
 │   └── app/
-│       ├── app.routes.ts       ← rutas: "", login, admin (adminGuard), app (authGuard)
+│       ├── app.routes.ts       ← rutas: "", historia, login, admin (adminGuard), app (authGuard)
 │       ├── app.config.ts       ← router y carga de la sesión antes de arrancar (provideAppInitializer)
 │       ├── pages/              ← una carpeta por pantalla
 │       │   ├── home/           ← portada pública
+│       │   ├── historia/       ← línea de tiempo pública con la historia del grupo
 │       │   ├── login/          ← ingreso con DNI y contraseña
-│       │   ├── admin/          ← panel del admin: usuarios, alta, cuotas, calendario, avisos
+│       │   ├── admin/          ← panel del admin: usuarios, alta, cuotas, calendario, avisos, eventos e historia
 │       │   └── usuario/        ← panel de protagonistas y educadores
 │       ├── components/         ← partes que usan las páginas
 │       │   ├── nav-bar/        ← barra superior (cambia según haya sesión y rol)
+│       │   ├── eventos-publicos-admin/ ← alta y borrado de los eventos de la portada
+│       │   ├── historia-admin/ ← alta y borrado de los hitos de la línea de tiempo
 │       │   ├── usuario-form/   ← alta y edición de usuarios
 │       │   ├── cuotas/         ← tabla de cuotas del admin (todos los protagonistas)
 │       │   ├── mis-cuotas/     ← cuotas del protagonista logueado
@@ -86,6 +90,8 @@ SancaWebV2/
 │       │   ├── cuotas-service/     ← cuotas y monto
 │       │   ├── eventos-service/    ← eventos, próximos eventos y asistencia
 │       │   ├── avisos-services/    ← avisos
+│       │   ├── eventos-publicos-service/ ← eventos de la portada y sus fotos
+│       │   ├── historia-service/   ← hitos de la línea de tiempo y sus fotos
 │       │   ├── rama-service/       ← ramas, equipos y mi equipo (solo lectura)
 │       │   ├── loading-service/    ← pantalla de carga
 │       │   └── notificacion-service/ ← modal de éxito, error, advertencia o información
@@ -101,6 +107,8 @@ SancaWebV2/
     └── sql/                    ← funciones de Postgres que hay que correr en el SQL Editor
         ├── asistencias.sql
         ├── cumples_de_mi_rama.sql
+        ├── eventos_publicos.sql
+        ├── historia.sql
         └── mi_equipo.sql        ← equipo del protagonista, sin datos sensibles
 ```
 
@@ -146,7 +154,7 @@ La URL y la clave pública (anon) de Supabase están en `src/environments/`. La 
 
 Las tablas (`perfiles`, `ramas`, `equipos`, `cuotas`, `cuotas_config`, `eventos`, `avisos`) y sus políticas RLS se crearon desde el panel de Supabase. Además hay que:
 
-1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql`, `supabase/sql/mi_equipo.sql` y `supabase/sql/push_subscriptions.sql` (una vez cada uno).
+1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql`, `supabase/sql/mi_equipo.sql`, `supabase/sql/push_subscriptions.sql`, `supabase/sql/eventos_publicos.sql` y `supabase/sql/historia.sql` (una vez cada uno).
 2. Subir las Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`, `registrar-push`, `enviar-push`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las demás validan el token ellas mismas con `auth.getUser()`.
 
 Si una función o un SQL no está creado, la página devuelve un 404 o un error de "function not found": no es un problema del código sino que falta crearlo en Supabase.
@@ -192,6 +200,7 @@ Si una función o un SQL no está creado, la página devuelve un 404 o un error 
 - **Cambios al instante**: al marcar una cuota o responder "voy", la pantalla cambia antes de que conteste la base; si la base falla, vuelve a como estaba y avisa.
 - **Notificaciones**: la campanita marca como nuevas las que aparecieron desde la última vez que se abrió (se guarda por usuario en el navegador) y al tocar una lleva a la sección que corresponde.
 - **Avisos y errores**: un modal con el resultado de cada acción y una pantalla de carga mientras se espera.
+- **Historia**: `/historia` muestra una línea de tiempo pública con los hitos del grupo (fecha, título, descripción y foto opcional), del más antiguo al más nuevo. El admin los carga desde "Historia" en su panel; la portada y el menú enlazan a la página.
 - **Mobile**: el sidebar pasa a una barra superior con altura fija y el menú se fija abajo con altura constante; Mis eventos, Mi equipo y Ayuda se agrupan en "Más", mientras Perfil queda en la barra para no repetir el icono de Calendario.
 
 ## Diagramas

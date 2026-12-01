@@ -1,0 +1,64 @@
+<div class="historia">
+
+    <header class="hero">
+        <div class="hero-contenido">
+            <span class="etiqueta">Grupo Scout San Cayetano N°741</span>
+            <h1>Nuestra historia</h1>
+            <p>
+                Más de dos décadas de campamentos, fogones y amistades.
+                Recorré los momentos que nos trajeron hasta acá.
+            </p>
+            <a routerLink="/" fragment="contacto" class="hero-cta">Quiero ser parte</a>
+        </div>
+    </header>
+
+    <main class="contenido">
+
+        @if (cargando()) {
+        <div class="cargando" role="status" aria-label="Cargando la historia">
+            @for (fila of [1, 2, 3]; track fila) {
+            <div class="esqueleto">
+                <span class="esqueleto-anio"></span>
+                <span class="esqueleto-titulo"></span>
+                <span class="esqueleto-linea"></span>
+                <span class="esqueleto-linea corta"></span>
+            </div>
+            }
+        </div>
+        } @else if (error()) {
+        <div class="estado">
+            <p>{{ error() }}</p>
+            <button type="button" class="reintentar" (click)="cargar()">Reintentar</button>
+        </div>
+        } @else if (!hitos().length) {
+        <div class="estado">
+            <p>Todavía no cargamos los momentos de nuestra historia. ¡Volvé pronto!</p>
+        </div>
+        } @else {
+        <ol class="linea" aria-label="Línea de tiempo del Grupo Scout San Cayetano">
+            @for (hito of hitos(); track hito.id; let i = $index) {
+            <li class="hito" [class.par]="i % 2 === 0" appReveal>
+                <article class="tarjeta">
+                    <span class="anio">{{ anio(hito.fecha) }}</span>
+                    <time class="fecha" [attr.datetime]="hito.fecha">{{ fechaTexto(hito.fecha) }}</time>
+                    <h2>{{ hito.titulo }}</h2>
+
+                    @if (hito.foto_url) {
+                    <img class="foto" [src]="hito.foto_url" [alt]="hito.titulo" loading="lazy">
+                    }
+
+                    <p class="descripcion">{{ hito.descripcion }}</p>
+                </article>
+            </li>
+            }
+        </ol>
+        }
+
+    </main>
+
+    <footer class="pie">
+        <p>¿Querés conocer el grupo en persona?</p>
+        <a routerLink="/" fragment="contacto">Escribinos</a>
+    </footer>
+
+</div>

@@ -1,0 +1,133 @@
+<header class="page-head">
+    <div>
+        <h1>Historia del grupo</h1>
+        <p>Los hitos que agregues acá aparecen en la línea de tiempo pública de /historia.</p>
+    </div>
+</header>
+
+<div class="historia-admin">
+    <section class="card">
+        <h2>Nuevo hito</h2>
+
+        <form [formGroup]="form" (ngSubmit)="agregar(fotoInput)" novalidate>
+            <label class="campo">
+                <span>Nombre</span>
+                <input formControlName="titulo" maxlength="80" placeholder="Ej: Fundación del grupo">
+                @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+                <small class="error">Poné un nombre de al menos 3 letras.</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Fecha</span>
+                <input type="date" formControlName="fecha">
+                @if (form.controls.fecha.touched && form.controls.fecha.invalid) {
+                <small class="error">Elegí la fecha del hito.</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Descripción</span>
+                <textarea formControlName="descripcion" rows="4" maxlength="600"
+                    placeholder="Qué pasó, quiénes participaron, por qué fue importante..."></textarea>
+                @if (form.controls.descripcion.touched && form.controls.descripcion.invalid) {
+                <small class="error">Escribí al menos 10 caracteres.</small>
+                }
+            </label>
+
+            <div class="foto-bloque">
+                <span class="foto-titulo">Foto (opcional)</span>
+                <label class="foto" [class.con-foto]="preview()">
+                    @if (preview()) {
+                    <img [src]="preview()" alt="Vista previa de la foto del hito">
+                    <span class="cambiar">Cambiar foto</span>
+                    } @else {
+                    <svg lucideImagePlus aria-hidden="true"></svg>
+                    <span>Elegí una foto (JPG, PNG o WEBP, hasta 5 MB)</span>
+                    }
+                    <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
+                </label>
+                @if (preview()) {
+                <button type="button" class="quitar-foto" (click)="quitarFoto(fotoInput)">Quitar foto</button>
+                }
+                @if (errorFoto()) {
+                <small class="error">{{ errorFoto() }}</small>
+                }
+            </div>
+
+            @if (errorForm()) {
+            <p class="error" role="alert">{{ errorForm() }}</p>
+            }
+            @if (creado()) {
+            <p class="ok" role="status">Hito agregado. Ya se ve en la línea de tiempo.</p>
+            }
+
+            <button class="btn-primario" type="submit" [disabled]="guardando()">
+                {{ guardando() ? 'Agregando...' : 'Agregar a la línea de tiempo' }}
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="lista-head">
+            <h2>Hitos cargados</h2>
+            <span class="contador">{{ hitos().length }}</span>
+        </div>
+        <p class="nota">Se muestran del más antiguo al más nuevo en la página pública.</p>
+
+        @if (cargando()) {
+        <div class="estado"><span class="spinner"></span></div>
+        } @else if (error()) {
+        <div class="estado">
+            <p class="error">{{ error() }}</p>
+            <button class="btn-ghost" (click)="cargar()">Reintentar</button>
+        </div>
+        } @else {
+        <ul class="lista">
+            @for (hito of hitos(); track hito.id) {
+            <li>
+                @if (hito.foto_url) {
+                <img [src]="hito.foto_url" alt="">
+                } @else {
+                <span class="sin-foto"><svg lucideMilestone aria-hidden="true"></svg></span>
+                }
+                <div class="info">
+                    <strong>{{ hito.titulo }}</strong>
+                    <span>{{ hito.fecha | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <button class="btn-eliminar" (click)="pedirEliminar(hito)" [attr.aria-label]="'Eliminar ' + hito.titulo"
+                    title="Eliminar">
+                    <svg lucideTrash2></svg>
+                </button>
+            </li>
+            } @empty {
+            <li class="vacio">Todavía no hay hitos cargados.</li>
+            }
+        </ul>
+        }
+    </section>
+</div>
+
+@if (hitoAEliminar(); as hito) {
+<div class="overlay" (click)="cancelarEliminar()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-hito"
+        (click)="$event.stopPropagation()">
+        <h3 id="titulo-eliminar-hito">¿Eliminar hito?</h3>
+        <p>
+            Estás por eliminar <strong>"{{ hito.titulo }}"</strong>. Deja de verse en la línea de tiempo y no se
+            puede deshacer.
+        </p>
+
+        @if (errorEliminar()) {
+        <p class="error" role="alert">{{ errorEliminar() }}</p>
+        }
+
+        <div class="modal-actions">
+            <button class="btn-ghost" (click)="cancelarEliminar()" [disabled]="eliminando()">Cancelar</button>
+            <button class="btn-danger" (click)="confirmarEliminar()" [disabled]="eliminando()">
+                {{ eliminando() ? 'Eliminando...' : 'Sí, eliminar' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

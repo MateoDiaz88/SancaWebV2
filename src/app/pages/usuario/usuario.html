@@ -29,6 +29,12 @@
                 <span class="etiqueta-corta">Calendario</span>
             </button>
 
+            <button [class.active]="seccion() === 'materiales'" (click)="ir('materiales')">
+                <svg lucideFileText></svg>
+                <span class="etiqueta-larga">Materiales</span>
+                <span class="etiqueta-corta">Materiales</span>
+            </button>
+
             @if(authService.rol() === "protagonista"){
             <button class="nav-secundario" [class.active]="seccion() === 'mis-eventos'" (click)="ir('mis-eventos')">
                 <svg lucideCalendar></svg>
@@ -86,6 +92,9 @@
         </button>
         <button type="button" role="menuitem" [class.active]="seccion() === 'mi-equipo'" (click)="ir('mi-equipo')">
             <svg lucideUsers></svg> Mi equipo
+        </button>
+        <button type="button" role="menuitem" [class.active]="seccion() === 'materiales'" (click)="ir('materiales')">
+            <svg lucideFileText></svg> Materiales
         </button>
         <button type="button" role="menuitem" [class.active]="seccion() === 'ayuda'" (click)="ir('ayuda')">
             <svg lucideCircleHelp></svg> Ayuda
@@ -227,6 +236,10 @@
 
         @if(seccion() === "mi-rama"){
             <app-mi-rama></app-mi-rama>
+        }
+
+        @if(seccion() === "materiales"){
+            <app-materiales />
         }
     </main>
 </div>

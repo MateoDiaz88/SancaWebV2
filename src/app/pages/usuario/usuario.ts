@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { LucideCalendar, LucideCircleHelp, LucideDollarSign, LucideEllipsis, LucideHeart, LucideHouse, LucideLogOut, LucideUserRound, LucideUsers, LucideWallet, LucideX } from '@lucide/angular';
+import { LucideCalendar, LucideCircleHelp, LucideDollarSign, LucideEllipsis, LucideFileText, LucideHeart, LucideHouse, LucideLogOut, LucideUserRound, LucideUsers, LucideWallet, LucideX } from '@lucide/angular';
 import { MiPerfil } from '../../components/mi-perfil/mi-perfil';
 import { Notificaciones } from '../../components/notificaciones/notificaciones';
 import { AuthService } from '../../services/auth-service/auth-service';
@@ -17,13 +17,14 @@ import { MiRama } from '../../components/mi-rama/mi-rama';
 import { MisEventos } from '../../components/mis-eventos/mis-eventos';
 import { MiEquipo } from '../../components/mi-equipo/mi-equipo';
 import { GuiaRapida } from '../../components/guia-rapida/guia-rapida';
+import { Materiales } from '../../components/materiales/materiales';
 
 
-type SeccionPanel = 'calendario' | 'inicio' | 'cuotas' | 'mi-rama' | 'perfil' | 'mis-eventos' | 'mi-equipo' | 'ayuda';
+type SeccionPanel = 'calendario' | 'inicio' | 'cuotas' | 'mi-rama' | 'materiales' | 'perfil' | 'mis-eventos' | 'mi-equipo' | 'ayuda';
 
 @Component({
   selector: 'app-usuario',
-  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideHeart, LucideUsers, LucideCircleHelp, LucideEllipsis, LucideX, NgClass, LucideDollarSign, Avisos, Calendario, MisCuotas, MisEventos, MiRama, MiEquipo, MiPerfil, GuiaRapida, LucideUserRound, Notificaciones],
+  imports: [LucideLogOut, LucideHouse, LucideWallet, LucideCalendar, LucideFileText, LucideHeart, LucideUsers, LucideCircleHelp, LucideEllipsis, LucideX, NgClass, LucideDollarSign, Avisos, Calendario, MisCuotas, MisEventos, MiRama, MiEquipo, MiPerfil, GuiaRapida, Materiales, LucideUserRound, Notificaciones],
   templateUrl: './usuario.html',
   styleUrl: './usuario.css',
 })
