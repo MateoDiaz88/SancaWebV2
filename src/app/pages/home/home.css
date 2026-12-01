@@ -402,6 +402,11 @@
   text-align: center;
 }
 
+.pie-logo {
+  width: 110px;
+  height: auto;
+}
+
 .pie-nombre {
   margin: 0;
   font-size: .9rem;

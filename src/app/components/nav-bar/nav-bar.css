@@ -21,10 +21,8 @@
 
 .home img {
     display: block;
-    width: 55px;
-    height: 55px;
-    object-fit: cover;
-    border-radius: 50%;
+    height: 52px;
+    width: auto;   /* el logo horizontal es ~3 veces más ancho que alto */
     cursor: pointer;
     transition:all 0.2s ease-in-out;
 }
@@ -105,8 +103,7 @@
     }
 
     .home img {
-        width: 46px;
-        height: 46px;
+        height: 42px;
     }
 
     .btn-menu {
