@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideChevronDown, LucideMail, LucideMapPin } from '@lucide/angular';
+import { LucideChevronDown, LucideMail, LucideMapPin, LucideMessageCircle } from '@lucide/angular';
 import { ContactoService } from '../../services/contacto-service/contacto-service';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, LucideMapPin, LucideChevronDown, LucideMail],
+  imports: [RouterLink, ReactiveFormsModule, LucideMapPin, LucideChevronDown, LucideMail, LucideMessageCircle],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

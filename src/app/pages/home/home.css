@@ -268,108 +268,145 @@
 /* CONTACTO */
 
 .contacto {
-  padding: 4rem 1.5rem;
-  background-color: #fff;
+  padding: 5rem 1.5rem;
+  background: #faf3ee;
 }
 
-.contacto h2 {
-  margin: 0 0 2.5rem;
-  color: #5A2742;
-  font-size: 2.25rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* una tarjeta debajo de la otra: primero "Dónde estamos" y abajo el formulario */
-.contacto-tarjetas {
+/* un solo bloque: datos a la izquierda en bordó, formulario a la derecha en blanco */
+.contacto-panel {
   display: grid;
-  gap: 1.25rem;
-  max-width: 40rem;
+  grid-template-columns: 1fr;
+  max-width: 64rem;
   margin: 0 auto;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(90, 39, 66, .12);
 }
 
-.contacto-item {
+@media (min-width: 820px) {
+  .contacto-panel {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+.contacto-info {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: .5rem;
-  padding: 1.75rem 1.25rem;
-  text-align: center;
-  background: #f9fafb;
-  border: 1px solid #eee4e0;
-  border-radius: 1rem;
-}
-
-.contacto-item svg {
-  width: 28px;
-  height: 28px;
-  color: #5A2742;
-}
-
-.contacto-item h3 {
-  margin: 0;
-  color: #5A2742;
-  font-size: 1.1rem;
-}
-
-.contacto-item p {
-  margin: 0;
-  color: #6f5c66;
-}
-
-.contacto-item a {
-  margin-top: .5rem;
-  padding: .6rem 1.2rem;
-  border-radius: 999px;
+  gap: 1rem;
+  padding: 2.5rem 2rem;
   background: #5A2742;
   color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background .15s;
 }
 
-.contacto-item a:hover {
-  background: #7d2c46;
+.contacto-etiqueta {
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #f0c9d4;
+}
+
+.contacto-info h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.contacto-info p {
+  margin: 0;
+  color: rgba(255, 255, 255, .85);
+  line-height: 1.6;
+}
+
+.contacto-datos {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  margin: auto 0 0;   /* empuja los datos al fondo del panel */
+  padding: 1.5rem 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+
+.contacto-datos li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.contacto-datos svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: #f0c9d4;
+}
+
+.contacto-datos a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.contacto-datos a:hover {
+  text-decoration: underline;
+}
+
+.contacto-form {
+  padding: 2.5rem 2rem;
 }
 
 .contacto-form form {
   display: flex;
   flex-direction: column;
-  gap: .35rem;
-  width: 100%;
-  text-align: left;
+  gap: 1.1rem;
 }
 
-.contacto-form label {
-  margin-top: .5rem;
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.campo label {
   color: #5A2742;
   font-weight: 600;
   font-size: .9rem;
 }
 
-.contacto-form input,
-.contacto-form textarea {
-  padding: .6rem .75rem;
-  border: 1px solid #d9ccc6;
-  border-radius: .5rem;
+.campo input,
+.campo textarea {
+  padding: .75rem .9rem;
+  border: 1px solid #e3d6cf;
+  border-radius: .6rem;
   font: inherit;
-  background: #fff;
+  background: #fdfaf8;
   resize: vertical;
+  transition: border-color .15s, background .15s;
 }
 
-.contacto-form input:focus,
-.contacto-form textarea:focus {
-  outline: 2px solid #5A2742;
-  outline-offset: 1px;
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: #a8979f;
 }
 
-.contacto-form small {
+.campo input:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: #5A2742;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(90, 39, 66, .15);
+}
+
+.campo small,
+.contacto-error {
   color: #b42318;
+  font-size: .85rem;
 }
 
 .contacto-form button {
-  margin-top: .75rem;
-  padding: .6rem 1.2rem;
+  align-self: flex-start;
+  padding: .8rem 1.8rem;
   border: none;
   border-radius: 999px;
   background: #5A2742;
@@ -388,6 +425,38 @@
   opacity: .6;
   cursor: default;
 }
+
+.contacto-gracias {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  height: 100%;
+  min-height: 16rem;
+  text-align: center;
+}
+
+.contacto-gracias svg {
+  width: 36px;
+  height: 36px;
+  color: #5A2742;
+}
+
+.contacto-gracias h3 {
+  margin: 0;
+  color: #5A2742;
+}
+
+.contacto-gracias p {
+  margin: 0 0 .5rem;
+  color: #6f5c66;
+}
+
+.contacto-gracias button {
+  align-self: center;
+}
+
 
 /* PIE */
 
@@ -443,8 +512,12 @@
     padding: 3rem 1rem;
   }
 
-  .contacto h2 {
-    font-size: 1.8rem;
-    margin-bottom: 2rem;
+  .contacto-info,
+  .contacto-form {
+    padding: 2rem 1.25rem;
+  }
+
+  .contacto-info h2 {
+    font-size: 1.6rem;
   }
 }

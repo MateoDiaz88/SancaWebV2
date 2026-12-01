@@ -67,55 +67,90 @@
 
   <!-- CONTACTO -->
   <section class="contacto" id="contacto">
+    <div class="contacto-panel">
 
-    <h2>Contacto</h2>
+      <div class="contacto-info">
+        <span class="contacto-etiqueta">Contacto</span>
+        <h2>¿Querés sumarte o tenés alguna duda?</h2>
+        <p>Escribinos y te respondemos. También podés acercarte a conocernos.</p>
 
-    <div class="contacto-tarjetas">
-      <article class="contacto-item">
-        <svg lucideMapPin></svg>
-        <h3>Dónde estamos</h3>
-        <p>Sucre 1769, Lomas de Zamora</p>
-        <a href="https://www.google.com/maps/search/?api=1&query=Grupo+Scout+San+Cayetano+N%C2%B0741"
-          target="_blank" rel="noopener">Cómo llegar</a>
-      </article>
+        <ul class="contacto-datos">
+          <li>
+            <svg lucideMapPin aria-hidden="true"></svg>
+            <a href="https://www.google.com/maps/search/?api=1&query=Grupo+Scout+San+Cayetano+N%C2%B0741"
+              target="_blank" rel="noopener">Sucre 1769, Lomas de Zamora</a>
+          </li>
+          <li>
+            <svg lucideMessageCircle aria-hidden="true"></svg>
+            <!-- shortcut: número falso de prueba, cambiarlo por el real antes de publicar -->
+            <a href="https://wa.me/5491100000000" target="_blank" rel="noopener">+54 9 11 0000-0000</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r=".5" fill="currentColor" />
+            </svg>
+            <a href="https://www.instagram.com/sanca741/" target="_blank" rel="noopener">&#64;sanca741</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+            <a href="https://www.facebook.com/profile.php?id=100068126168104" target="_blank" rel="noopener">Facebook</a>
+          </li>
+        </ul>
+      </div>
 
-      <article class="contacto-item contacto-form">
-        <svg lucideMail></svg>
-        <h3>Escribinos</h3>
-
+      <div class="contacto-form">
         @if (enviado()) {
-        <p role="status">¡Gracias! Recibimos tu mensaje y te vamos a responder pronto.</p>
-        <button type="button" (click)="enviado.set(false)">Enviar otro</button>
+        <div class="contacto-gracias" role="status">
+          <svg lucideMail aria-hidden="true"></svg>
+          <h3>¡Gracias por escribirnos!</h3>
+          <p>Recibimos tu mensaje y te vamos a responder pronto.</p>
+          <button type="button" (click)="enviado.set(false)">Enviar otro</button>
+        </div>
         } @else {
         <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
-          <label for="contacto-nombre">Nombre</label>
-          <input id="contacto-nombre" formControlName="nombre" autocomplete="name" maxlength="80">
-          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-          <small>Poné tu nombre (mínimo 2 letras).</small>
-          }
+          <div class="campo">
+            <label for="contacto-nombre">Nombre</label>
+            <input id="contacto-nombre" formControlName="nombre" autocomplete="name" maxlength="80"
+              placeholder="Cómo te llamás">
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <small>Poné tu nombre (mínimo 2 letras).</small>
+            }
+          </div>
 
-          <label for="contacto-dato">Mail o teléfono</label>
-          <input id="contacto-dato" formControlName="contacto" maxlength="120">
-          @if (form.controls.contacto.touched && form.controls.contacto.invalid) {
-          <small>Necesitamos un mail o teléfono para responderte.</small>
-          }
+          <div class="campo">
+            <label for="contacto-dato">Mail o teléfono</label>
+            <input id="contacto-dato" formControlName="contacto" maxlength="120"
+              placeholder="Para poder responderte">
+            @if (form.controls.contacto.touched && form.controls.contacto.invalid) {
+            <small>Necesitamos un mail o teléfono para responderte.</small>
+            }
+          </div>
 
-          <label for="contacto-mensaje">Mensaje</label>
-          <textarea id="contacto-mensaje" formControlName="mensaje" rows="4" maxlength="1000"></textarea>
-          @if (form.controls.mensaje.touched && form.controls.mensaje.invalid) {
-          <small>Escribí al menos 10 caracteres.</small>
-          }
+          <div class="campo">
+            <label for="contacto-mensaje">Mensaje</label>
+            <textarea id="contacto-mensaje" formControlName="mensaje" rows="5" maxlength="1000"
+              placeholder="Contanos en qué te podemos ayudar"></textarea>
+            @if (form.controls.mensaje.touched && form.controls.mensaje.invalid) {
+            <small>Escribí al menos 10 caracteres.</small>
+            }
+          </div>
 
           @if (error()) {
-          <small role="alert">{{ error() }}</small>
+          <small class="contacto-error" role="alert">{{ error() }}</small>
           }
 
-          <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
+          <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar mensaje' }}</button>
         </form>
         }
-      </article>
-    </div>
+      </div>
 
+    </div>
   </section>
 
   <footer class="pie">
