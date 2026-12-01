@@ -78,6 +78,42 @@
         <a href="https://www.google.com/maps/search/?api=1&query=Grupo+Scout+San+Cayetano+N%C2%B0741"
           target="_blank" rel="noopener">Cómo llegar</a>
       </article>
+
+      <article class="contacto-item contacto-form">
+        <svg lucideMail></svg>
+        <h3>Escribinos</h3>
+
+        @if (enviado()) {
+        <p role="status">¡Gracias! Recibimos tu mensaje y te vamos a responder pronto.</p>
+        <button type="button" (click)="enviado.set(false)">Enviar otro</button>
+        } @else {
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+          <label for="contacto-nombre">Nombre</label>
+          <input id="contacto-nombre" formControlName="nombre" autocomplete="name" maxlength="80">
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+          <small>Poné tu nombre (mínimo 2 letras).</small>
+          }
+
+          <label for="contacto-dato">Mail o teléfono</label>
+          <input id="contacto-dato" formControlName="contacto" maxlength="120">
+          @if (form.controls.contacto.touched && form.controls.contacto.invalid) {
+          <small>Necesitamos un mail o teléfono para responderte.</small>
+          }
+
+          <label for="contacto-mensaje">Mensaje</label>
+          <textarea id="contacto-mensaje" formControlName="mensaje" rows="4" maxlength="1000"></textarea>
+          @if (form.controls.mensaje.touched && form.controls.mensaje.invalid) {
+          <small>Escribí al menos 10 caracteres.</small>
+          }
+
+          @if (error()) {
+          <small role="alert">{{ error() }}</small>
+          }
+
+          <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
+        </form>
+        }
+      </article>
     </div>
 
   </section>

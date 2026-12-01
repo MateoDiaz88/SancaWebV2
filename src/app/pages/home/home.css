@@ -333,6 +333,63 @@
   background: #7d2c46;
 }
 
+.contacto-form form {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  width: 100%;
+  text-align: left;
+}
+
+.contacto-form label {
+  margin-top: .5rem;
+  color: #5A2742;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.contacto-form input,
+.contacto-form textarea {
+  padding: .6rem .75rem;
+  border: 1px solid #d9ccc6;
+  border-radius: .5rem;
+  font: inherit;
+  background: #fff;
+  resize: vertical;
+}
+
+.contacto-form input:focus,
+.contacto-form textarea:focus {
+  outline: 2px solid #5A2742;
+  outline-offset: 1px;
+}
+
+.contacto-form small {
+  color: #b42318;
+}
+
+.contacto-form button {
+  margin-top: .75rem;
+  padding: .6rem 1.2rem;
+  border: none;
+  border-radius: 999px;
+  background: #5A2742;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.contacto-form button:hover:not(:disabled) {
+  background: #7d2c46;
+}
+
+.contacto-form button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
 @media (max-width: 480px) {
   .contacto {
     padding: 3rem 1rem;
