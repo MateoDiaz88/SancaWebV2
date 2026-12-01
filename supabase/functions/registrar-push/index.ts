@@ -5,6 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 const responder = (body: unknown, status = 200) =>
@@ -13,9 +14,7 @@ const responder = (body: unknown, status = 200) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-
+async function registrar(req: Request): Promise<Response> {
   const url = Deno.env.get('SUPABASE_URL')!;
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -62,4 +61,15 @@ Deno.serve(async (req) => {
 
   if (error) return responder({ error: 'No se pudo guardar la suscripción.' }, 500);
   return responder({ ok: true });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+
+  try {
+    return await registrar(req);
+  } catch (error) {
+    console.error('Error en registrar-push:', error);
+    return responder({ error: 'No se pudo registrar la suscripción.' }, 500);
+  }
 });

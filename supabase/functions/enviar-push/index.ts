@@ -6,6 +6,7 @@ import webpush from 'npm:web-push@3';
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 const responder = (body: unknown, status = 200) =>
@@ -16,9 +17,7 @@ const responder = (body: unknown, status = 200) =>
 
 const RAMAS = ['manada', 'unidad', 'caminantes', 'rover'];
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-
+async function enviar(req: Request): Promise<Response> {
   const url = Deno.env.get('SUPABASE_URL')!;
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -37,14 +36,19 @@ Deno.serve(async (req) => {
 
   if (!titulo) return responder({ error: 'El título es obligatorio.' }, 400);
 
+  // Si falta algún secreto, responder con CORS en vez de dejar que el runtime tire un 500 mudo.
+  const subject = Deno.env.get('VAPID_SUBJECT');
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+
+  if (!subject || !publicKey || !privateKey) {
+    return responder({ error: 'Faltan secretos VAPID en Supabase (subject, pública o privada).' }, 500);
+  }
+
   // rama null = aviso general: va a todos; si no, solo a esa rama.
   const rama = RAMAS.includes(d.rama) ? d.rama : null;
 
-  webpush.setVapidDetails(
-    Deno.env.get('VAPID_SUBJECT')!,
-    Deno.env.get('VAPID_PUBLIC_KEY')!,
-    Deno.env.get('VAPID_PRIVATE_KEY')!,
-  );
+  webpush.setVapidDetails(subject, publicKey, privateKey);
 
   // Se leen los perfiles activos y después se filtran las suscripciones por ids.
   const { data: perfiles, error: errorPerfiles } = await admin
@@ -89,4 +93,16 @@ Deno.serve(async (req) => {
 
   const enviados = resultados.filter((r) => r.status === 'fulfilled').length;
   return responder({ enviados, fallidos: resultados.length - enviados });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+
+  try {
+    return await enviar(req);
+  } catch (error) {
+    // Cualquier excepción también devuelve CORS: así el front ve el error real, no un fallo de red.
+    console.error('Error en enviar-push:', error);
+    return responder({ error: 'No se pudo enviar el push. Revisá los secretos VAPID y los logs.' }, 500);
+  }
 });
