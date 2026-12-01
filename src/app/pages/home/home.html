@@ -65,6 +65,32 @@
 
   </section>
 
+  <!-- PRÓXIMOS EVENTOS: si no hay ninguno (o falla la carga) la sección no se muestra -->
+  @if (eventos().length) {
+  <section class="eventos" id="eventos">
+    <h2>Próximos eventos</h2>
+    <p class="eventos-bajada">Actividades abiertas a familias, amigos y a quien quiera conocernos.</p>
+
+    <div class="eventos-grilla">
+      @for (evento of eventos(); track evento.id) {
+      <article class="evento">
+        <div class="evento-foto">
+          <img [src]="evento.foto_url" alt="" loading="lazy">
+          <time class="evento-fecha" [attr.datetime]="evento.fecha">
+            <strong>{{ dia(evento.fecha) }}</strong>
+            <span>{{ mes(evento.fecha) }}</span>
+          </time>
+        </div>
+        <div class="evento-texto">
+          <h3>{{ evento.titulo }}</h3>
+          <p>{{ evento.descripcion }}</p>
+        </div>
+      </article>
+      }
+    </div>
+  </section>
+  }
+
   <!-- CONTACTO -->
   <section class="contacto" id="contacto">
     <div class="contacto-panel">

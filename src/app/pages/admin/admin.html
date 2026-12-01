@@ -25,6 +25,10 @@
 
             </button>
 
+            <button [class.active]="seccion() === 'eventos-publicos'" (click)="seccion.set('eventos-publicos')">
+                <svg lucidePartyPopper></svg> <span>Eventos<span class="solo-desktop"> públicos</span></span>
+            </button>
+
         </nav>
 
         <div class="sidebar-footer">
@@ -172,6 +176,10 @@
 
         @if(seccion() === 'avisos'){
             <app-avisos></app-avisos>
+        }
+
+        @if (seccion() === 'eventos-publicos') {
+        <app-eventos-publicos-admin />
         }
 
     </main>

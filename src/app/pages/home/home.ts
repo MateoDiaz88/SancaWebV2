@@ -1,8 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideChevronDown, LucideMail, LucideMapPin, LucideMessageCircle } from '@lucide/angular';
 import { ContactoService } from '../../services/contacto-service/contacto-service';
+import { EventosPublicosService } from '../../services/eventos-publicos-service/eventos-publicos-service';
+import { EventoPublico } from '../../entitys/evento-publico.interface';
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 @Component({
   selector: 'app-home',
@@ -10,9 +14,29 @@ import { ContactoService } from '../../services/contacto-service/contacto-servic
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit {
   private fb = inject(FormBuilder);
   private contactoService = inject(ContactoService);
+  private eventosService = inject(EventosPublicosService);
+
+  eventos = signal<EventoPublico[]>([]);
+
+  async ngOnInit() {
+    try {
+      this.eventos.set(await this.eventosService.proximos());
+    } catch {
+      // sin eventos la sección no se muestra: la portada sigue andando aunque falte la tabla
+    }
+  }
+
+  // la fecha viene como 'YYYY-MM-DD'; se corta a mano para no depender de la zona horaria ni del locale
+  dia(fecha: string) {
+    return Number(fecha.slice(8, 10));
+  }
+
+  mes(fecha: string) {
+    return MESES[Number(fecha.slice(5, 7)) - 1];
+  }
 
   enviando = signal(false);
   enviado = signal(false);
