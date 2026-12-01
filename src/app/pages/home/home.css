@@ -323,20 +323,20 @@
 
 .eventos {
   padding: 4.5rem 1.5rem;
-  background: #fff;
+  background: #5A2742;
   text-align: center;
 }
 
 .eventos h2 {
   margin: 0 0 .5rem;
-  color: #5A2742;
+  color: #fff;
   font-size: 2.25rem;
   font-weight: 700;
 }
 
 .eventos-bajada {
   margin: 0 0 2.5rem;
-  color: #6f5c66;
+  color: #f3c9d7;
   --reveal-delay: 80ms;
 }
 
@@ -354,17 +354,17 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #eee4e0;
+  border: 2px solid #000;
   border-radius: 1rem;
   background: #fff;
   text-align: left;
-  box-shadow: 0 10px 30px rgba(90, 39, 66, .08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
   transition: transform .2s, box-shadow .2s;
 }
 
 .evento:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(90, 39, 66, .14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
 }
 
 .evento:nth-child(2) { --reveal-delay: 90ms; }
