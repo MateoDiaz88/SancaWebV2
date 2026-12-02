@@ -334,6 +334,16 @@ tbody tr:hover {
     background: #fdf8f5;
 }
 
+/* usuario desactivado: gris y apagado, pero con el botón de reactivar bien visible */
+tbody tr.inactivo {
+    background: #f1f1f1;
+
+    td:not(.actions) {
+        opacity: .55;
+        filter: grayscale(1);
+    }
+}
+
 .user {
     display: flex;
     align-items: center;
@@ -421,6 +431,11 @@ tbody tr:hover {
         &.danger:hover {
             background: #fdeaea;
             color: #b3261e;
+        }
+
+        &.reactivar:hover {
+            background: #e6f4ea;
+            color: #2d6a3a;
         }
 
         &.bill:hover {

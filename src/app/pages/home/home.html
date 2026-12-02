@@ -76,7 +76,8 @@
       @for (evento of eventos(); track evento.id) {
       <article class="evento" appReveal>
         <div class="evento-foto">
-          <img [src]="evento.foto_url" alt="" loading="lazy">
+          <img [src]="evento.foto_url" alt="" loading="lazy"
+            [style.object-position]="evento.foto_pos_x + '% ' + evento.foto_pos_y + '%'">
           <time class="evento-fecha" [attr.datetime]="evento.fecha">
             <strong>{{ dia(evento.fecha) }}</strong>
             <span>{{ mes(evento.fecha) }}</span>
@@ -84,6 +85,9 @@
         </div>
         <div class="evento-texto">
           <h3>{{ evento.titulo }}</h3>
+          @if (horario(evento)) {
+          <span class="evento-horario">{{ horario(evento) }} hs</span>
+          }
           <p>{{ evento.descripcion }}</p>
         </div>
       </article>

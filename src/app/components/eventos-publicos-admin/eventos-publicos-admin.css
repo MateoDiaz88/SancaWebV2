@@ -54,7 +54,12 @@ form {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    aspect-ratio: 16 / 9;
+    /* cuadrada como la tarjeta de la portada, así se ve tal cual va a quedar */
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 340px;
+    align-self: center;
+    box-sizing: border-box;
     padding: 16px;
     border: 2px dashed var(--borde);
     border-radius: 14px;
@@ -108,6 +113,28 @@ form {
     &.con-foto {
         border-style: solid;
     }
+}
+
+.encuadre {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 340px;
+    align-self: center;
+    font-size: .85rem;
+    font-weight: 600;
+
+    input {
+        accent-color: var(--borravino);
+    }
+}
+
+/* fecha y hora lado a lado */
+.fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 }
 
 .campo {

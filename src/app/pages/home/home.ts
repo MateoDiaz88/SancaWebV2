@@ -39,6 +39,15 @@ export class Home implements OnInit {
     return MESES[Number(fecha.slice(5, 7)) - 1];
   }
 
+  // "18:00 a 23:00", o "18:00 hasta el 7 dic 12:00" si dura más de un día; vacío en eventos sin horario
+  horario(e: EventoPublico): string {
+    if (!e.hora_inicio || !e.hora_fin) return '';
+    const inicio = e.hora_inicio.slice(0, 5);
+    const fin = e.hora_fin.slice(0, 5);
+    if (e.fecha_fin === e.fecha) return `${inicio} a ${fin}`;
+    return `${inicio} hasta el ${this.dia(e.fecha_fin)} ${this.mes(e.fecha_fin)} ${fin}`;
+  }
+
   enviando = signal(false);
   enviado = signal(false);
   error = signal('');

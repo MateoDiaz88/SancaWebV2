@@ -75,8 +75,16 @@ export class UsuariosService {
   }
 
   async desactivarUsuario(id: string) {
+    await this.cambiarActivo(id, false);
+  }
+
+  async reactivarUsuario(id: string) {
+    await this.cambiarActivo(id, true);
+  }
+
+  private async cambiarActivo(id: string, activo: boolean) {
     const { error } = await this.supabase.from("perfiles")
-      .update({ "activo": false })
+      .update({ activo })
       .eq("id", id);
 
     if (error) {

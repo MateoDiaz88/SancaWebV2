@@ -115,7 +115,7 @@
                     </thead>
                     <tbody>
                         @for (u of filtrados(); track u.dni) {
-                        <tr>
+                        <tr [class.inactivo]="!u.activo">
                             <td>
                                 <div class="user">
                                     <span class="avatar">{{ iniciales(u) }}</span>
@@ -138,8 +138,13 @@
                             </td>
                             <td class="actions">
                                 <button title="Editar" (click)="editar(u)"><svg lucidePencil></svg></button>
+                                @if (u.activo) {
                                 <button title="Desactivar" class="danger" (click)="pedirDesactivar(u)"><svg
                                         lucideBan></svg></button>
+                                } @else {
+                                <button title="Reactivar" class="reactivar" (click)="reactivar(u)"><svg
+                                        lucideUserCheck></svg></button>
+                                }
                                 <button title="Cuotas" class="bill"><svg lucideDollarSign></svg></button>
                             </td>
                         </tr>

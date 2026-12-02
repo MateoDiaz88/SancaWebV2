@@ -12,18 +12,14 @@ export const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
 export class EventosPublicosService {
   private supabaseService = inject(SupabaseService);
 
-  // Fecha local en 'YYYY-MM-DD': toISOString() la pasa a UTC y a la noche daría el día siguiente.
-  private hoy(): string {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-
+  // los que todavía no terminaron (incluye los que están pasando ahora)
   async proximos(limite = 3): Promise<EventoPublico[]> {
     const { data, error } = await this.supabaseService.supabase
       .from('eventos_publicos')
       .select('*')
-      .gte('fecha', this.hoy())
+      .gt('termina_en', new Date().toISOString())
       .order('fecha', { ascending: true })
+      .order('hora_inicio', { ascending: true })
       .limit(limite);
 
     if (error) throw error;
@@ -40,9 +36,24 @@ export class EventosPublicosService {
     return (data ?? []) as EventoPublico[];
   }
 
-  async crear(evento: { titulo: string; descripcion: string; fecha: string; foto: File }): Promise<void> {
+  async crear(evento: {
+    titulo: string;
+    descripcion: string;
+    fecha: string;
+    horaInicio: string;   // 'HH:MM'
+    fechaFin: string;
+    horaFin: string;
+    foto: File;
+    fotoPosX: number;
+    fotoPosY: number;
+  }): Promise<void> {
     if (!FOTO_TIPOS.includes(evento.foto.type)) throw new Error('La foto tiene que ser JPG, PNG o WEBP.');
     if (evento.foto.size > FOTO_MAX_BYTES) throw new Error('La foto pesa más de 5 MB.');
+
+    // sin zona en el texto, new Date lo toma en la hora local del navegador (Argentina)
+    const empieza = new Date(`${evento.fecha}T${evento.horaInicio}`);
+    const termina = new Date(`${evento.fechaFin}T${evento.horaFin}`);
+    if (!(termina > empieza)) throw new Error('El evento tiene que terminar después de empezar.');
 
     const storage = this.supabaseService.supabase.storage.from(BUCKET);
     const extension = evento.foto.type.split('/')[1];
@@ -57,8 +68,14 @@ export class EventosPublicosService {
         titulo: evento.titulo,
         descripcion: evento.descripcion,
         fecha: evento.fecha,
+        hora_inicio: evento.horaInicio,
+        fecha_fin: evento.fechaFin,
+        hora_fin: evento.horaFin,
+        termina_en: termina.toISOString(),
         foto_url: storage.getPublicUrl(path).data.publicUrl,
         foto_path: path,
+        foto_pos_x: evento.fotoPosX,
+        foto_pos_y: evento.fotoPosY,
       });
 
     if (error) {
@@ -85,12 +102,12 @@ export class EventosPublicosService {
     }
   }
 
-  // Borra todos los eventos con fecha anterior a hoy, con sus fotos. Devuelve cuántos borró.
+  // Borra todos los eventos que ya terminaron, con sus fotos. Devuelve cuántos borró.
   async eliminarPasados(): Promise<number> {
     const { data, error } = await this.supabaseService.supabase
       .from('eventos_publicos')
       .delete()
-      .lt('fecha', this.hoy())
+      .lte('termina_en', new Date().toISOString())
       .select('foto_path');
 
     if (error) throw error;

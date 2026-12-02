@@ -27,6 +27,9 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
   foto = signal<File | null>(null);
   preview = signal<string | null>(null);
   errorFoto = signal('');
+  // En el cuadrado solo sobra foto en un sentido: 'y' si es más alta, 'x' si es más ancha, null si ya es cuadrada
+  eje = signal<'x' | 'y' | null>(null);
+  posicion = signal(50);
   guardando = signal(false);
   errorForm = signal('');
   publicado = signal(false);
@@ -46,7 +49,16 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     titulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
     descripcion: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(600)]],
     fecha: ['', Validators.required],
+    horaInicio: ['', Validators.required],
+    fechaFin: ['', Validators.required],
+    horaFin: ['', Validators.required],
   });
+
+  // al elegir el día de inicio, el de fin arranca igual (la mayoría de los eventos son de un solo día)
+  ajustarFechaFin() {
+    const { fecha, fechaFin } = this.form.getRawValue();
+    if (fecha && (!fechaFin || fechaFin < fecha)) this.form.controls.fechaFin.setValue(fecha);
+  }
 
   ngOnInit() {
     this.cargar();
@@ -74,6 +86,8 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.errorFoto.set('');
     this.limpiarPreview();
     this.foto.set(null);
+    this.eje.set(null);
+    this.posicion.set(50);
 
     if (!archivo) return;
     if (!FOTO_TIPOS.includes(archivo.type)) {
@@ -92,6 +106,20 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.preview.set(URL.createObjectURL(archivo));
   }
 
+  fotoCargada(img: HTMLImageElement) {
+    const { naturalWidth: ancho, naturalHeight: alto } = img;
+    this.eje.set(alto > ancho ? 'y' : ancho > alto ? 'x' : null);
+  }
+
+  objectPosition(x: number, y: number): string {
+    return `${x}% ${y}%`;
+  }
+
+  posicionPreview(): string {
+    const p = this.posicion();
+    return this.eje() === 'x' ? this.objectPosition(p, 50) : this.objectPosition(50, p);
+  }
+
   private limpiarPreview() {
     const url = this.preview();
     if (url) URL.revokeObjectURL(url);
@@ -99,7 +127,7 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
   }
 
   esPasado(evento: EventoPublico): boolean {
-    return new Date(evento.fecha + 'T23:59:59') < new Date();
+    return new Date(evento.termina_en) <= new Date();
   }
 
   async publicar(fileInput: HTMLInputElement) {
@@ -114,10 +142,23 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.errorForm.set('');
     this.publicado.set(false);
     try {
-      const { titulo, descripcion, fecha } = this.form.getRawValue();
-      await this.service.crear({ titulo: titulo.trim(), descripcion: descripcion.trim(), fecha, foto });
+      const { titulo, descripcion, fecha, horaInicio, fechaFin, horaFin } = this.form.getRawValue();
+      const p = this.posicion();
+      await this.service.crear({
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        fecha,
+        horaInicio,
+        fechaFin,
+        horaFin,
+        foto,
+        fotoPosX: this.eje() === 'x' ? p : 50,
+        fotoPosY: this.eje() === 'y' ? p : 50,
+      });
       this.form.reset();
       this.foto.set(null);
+      this.eje.set(null);
+      this.posicion.set(50);
       this.limpiarPreview();
       fileInput.value = '';
       this.publicado.set(true);

@@ -12,7 +12,8 @@
         <form [formGroup]="form" (ngSubmit)="publicar(fotoInput)" novalidate>
             <label class="foto" [class.con-foto]="preview()">
                 @if (preview()) {
-                <img [src]="preview()" alt="Vista previa de la foto del evento">
+                <img #previewImg [src]="preview()" alt="Vista previa de la foto del evento"
+                    [style.object-position]="posicionPreview()" (load)="fotoCargada(previewImg)">
                 <span class="cambiar">Cambiar foto</span>
                 } @else {
                 <svg lucideImagePlus aria-hidden="true"></svg>
@@ -20,6 +21,13 @@
                 }
                 <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
             </label>
+            @if (preview() && eje()) {
+            <label class="encuadre">
+                <span>{{ eje() === 'y' ? 'Mover la foto: arriba / abajo' : 'Mover la foto: izquierda / derecha' }}</span>
+                <input type="range" min="0" max="100" [value]="posicion()"
+                    (input)="posicion.set(+$any($event.target).value)">
+            </label>
+            }
             @if (errorFoto()) {
             <small class="error">{{ errorFoto() }}</small>
             }
@@ -32,13 +40,31 @@
                 }
             </label>
 
-            <label class="campo">
-                <span>Fecha</span>
-                <input type="date" formControlName="fecha">
-                @if (form.controls.fecha.touched && form.controls.fecha.invalid) {
-                <small class="error">Elegí la fecha del evento.</small>
-                }
-            </label>
+            <div class="fila">
+                <label class="campo">
+                    <span>Empieza el día</span>
+                    <input type="date" formControlName="fecha" (change)="ajustarFechaFin()">
+                </label>
+                <label class="campo">
+                    <span>a las</span>
+                    <input type="time" formControlName="horaInicio">
+                </label>
+            </div>
+            <div class="fila">
+                <label class="campo">
+                    <span>Termina el día</span>
+                    <input type="date" formControlName="fechaFin" [min]="form.controls.fecha.value">
+                </label>
+                <label class="campo">
+                    <span>a las</span>
+                    <input type="time" formControlName="horaFin">
+                </label>
+            </div>
+            @if (form.controls.fecha.touched && (form.controls.fecha.invalid || form.controls.horaInicio.invalid
+            || form.controls.fechaFin.invalid || form.controls.horaFin.invalid)) {
+            <small class="error">Completá cuándo empieza y cuándo termina el evento.</small>
+            }
+            <small class="nota">Cuando termina, deja de verse en la página principal.</small>
 
             <label class="campo">
                 <span>Descripción</span>
@@ -69,7 +95,7 @@
             <button class="btn-ghost btn-chico" (click)="pedirEliminarPasados()">Borrar eventos pasados</button>
             }
         </div>
-        <p class="nota">Los eventos dejan de verse en la página principal al día siguiente de su fecha.</p>
+        <p class="nota">Los eventos dejan de verse en la página principal cuando terminan.</p>
         @if (mensajePasados()) {
         <p class="ok" role="status">{{ mensajePasados() }}</p>
         }
@@ -85,10 +111,11 @@
         <ul class="lista">
             @for (evento of eventos(); track evento.id) {
             <li [class.pasado]="esPasado(evento)">
-                <img [src]="evento.foto_url" alt="">
+                <img [src]="evento.foto_url" alt=""
+                    [style.object-position]="objectPosition(evento.foto_pos_x, evento.foto_pos_y)">
                 <div class="info">
                     <strong>{{ evento.titulo }}</strong>
-                    <span>{{ evento.fecha | date:'dd/MM/yyyy' }}@if (esPasado(evento)) { · ya pasó }</span>
+                    <span>{{ evento.fecha | date:'dd/MM/yyyy' }}@if (evento.hora_inicio) { {{ evento.hora_inicio.slice(0, 5) }} }@if (esPasado(evento)) { · ya terminó }</span>
                 </div>
                 <button class="btn-eliminar" (click)="pedirEliminar(evento)" [attr.aria-label]="'Eliminar ' + evento.titulo"
                     title="Eliminar">

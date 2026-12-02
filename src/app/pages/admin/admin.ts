@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideBan, LucideCalendar, LucideDollarSign, LucideHouse, LucideLogOut, LucideMegaphone, LucideMilestone, LucidePartyPopper, LucidePencil, LucideSearch, LucideUserPlus, LucideUsers, LucideWallet } from '@lucide/angular';
+import { LucideBan, LucideCalendar, LucideDollarSign, LucideHouse, LucideLogOut, LucideMegaphone, LucideMilestone, LucidePartyPopper, LucidePencil, LucideSearch, LucideUserCheck, LucideUserPlus, LucideUsers, LucideWallet } from '@lucide/angular';
 import { EventosPublicosAdmin } from '../../components/eventos-publicos-admin/eventos-publicos-admin';
 import { HistoriaAdmin } from '../../components/historia-admin/historia-admin';
 import { Usuario } from '../../entitys/usuario.interface';
@@ -17,7 +17,7 @@ import { PushToggle } from '../../components/push-toggle/push-toggle';
 
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos, PushToggle, EventosPublicosAdmin, LucidePartyPopper, HistoriaAdmin, LucideMilestone],
+  imports: [ReactiveFormsModule, LucideMegaphone, LucideCalendar, LucideWallet, LucideSearch, LucideUsers, LucideUserPlus, LucideLogOut, LucidePencil, LucideHouse, LucideDollarSign, UsuarioForm, Cuotas, LucideBan, Calendario, Avisos, PushToggle, EventosPublicosAdmin, LucidePartyPopper, HistoriaAdmin, LucideMilestone, LucideUserCheck],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -56,8 +56,10 @@ export class Admin implements OnInit {
 
   filtrados = computed(() => {
     const q = this.busqueda().toLowerCase().trim();
+    // los inactivos van al final; sort es estable, así cada grupo mantiene su orden
     return this.usuarios()?.filter(u =>
-      `${u.nombre} ${u.apellido} ${u.dni}`.toLowerCase().includes(q));
+      `${u.nombre} ${u.apellido} ${u.dni}`.toLowerCase().includes(q))
+      .sort((a, b) => Number(b.activo) - Number(a.activo));
   });
 
   total = computed(() => this.usuarios()?.length);
@@ -97,13 +99,27 @@ export class Admin implements OnInit {
     this.desactivar.set(true);
     try {
       await this.usuariosService.desactivarUsuario(u.id);
-      this.usuarios.update(lista => lista.filter(x => x.id !== u.id));
+      this.marcarActivo(u.id, false);
       this.usuarioADesactivar.set(null);
     } catch (error) {
-      this.error.set('No se pudo eliminar el usuario.');
+      this.error.set('No se pudo desactivar el usuario.');
     } finally {
       this.desactivar.set(false);
     }
+  }
+
+  // reactivar no pide confirmación: no borra nada y se deshace desactivando de nuevo
+  async reactivar(u: Usuario) {
+    try {
+      await this.usuariosService.reactivarUsuario(u.id);
+      this.marcarActivo(u.id, true);
+    } catch {
+      this.error.set('No se pudo reactivar el usuario.');
+    }
+  }
+
+  private marcarActivo(id: string, activo: boolean) {
+    this.usuarios.update(lista => lista.map(x => x.id === id ? { ...x, activo } : x));
   }
 
   nuevo() {
