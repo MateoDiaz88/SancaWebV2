@@ -7,9 +7,9 @@
 
 <div class="historia-admin">
     <section class="card">
-        <h2>Nuevo hito</h2>
+        <h2>{{ editando() ? 'Editar hito' : 'Nuevo hito' }}</h2>
 
-        <form [formGroup]="form" (ngSubmit)="agregar(fotoInput)" novalidate>
+        <form [formGroup]="form" (ngSubmit)="guardar(fotoInput)" novalidate>
             <label class="campo">
                 <span>Nombre</span>
                 <input formControlName="titulo" maxlength="80" placeholder="Ej: Fundación del grupo">
@@ -38,8 +38,8 @@
             <div class="foto-bloque">
                 <span class="foto-titulo">Foto (opcional)</span>
                 <label class="foto" [class.con-foto]="preview()">
-                    @if (preview()) {
-                    <img [src]="preview()" alt="Vista previa de la foto del hito">
+                    @if (preview(); as src) {
+                    <img [src]="src" alt="Vista previa de la foto del hito" [style]="estiloPreview()">
                     <span class="cambiar">Cambiar foto</span>
                     } @else {
                     <svg lucideImagePlus aria-hidden="true"></svg>
@@ -47,7 +47,8 @@
                     }
                     <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
                 </label>
-                @if (preview()) {
+                @if (preview(); as src) {
+                <app-encuadre-foto [src]="src" [(posX)]="posX" [(posY)]="posY" [(zoom)]="zoom" />
                 <button type="button" class="quitar-foto" (click)="quitarFoto(fotoInput)">Quitar foto</button>
                 }
                 @if (errorFoto()) {
@@ -58,13 +59,21 @@
             @if (errorForm()) {
             <p class="error" role="alert">{{ errorForm() }}</p>
             }
-            @if (creado()) {
-            <p class="ok" role="status">Hito agregado. Ya se ve en la línea de tiempo.</p>
+            @if (mensajeOk()) {
+            <p class="ok" role="status">{{ mensajeOk() }}</p>
             }
 
-            <button class="btn-primario" type="submit" [disabled]="guardando()">
-                {{ guardando() ? 'Agregando...' : 'Agregar a la línea de tiempo' }}
-            </button>
+            <div class="botones">
+                <button class="btn-primario" type="submit" [disabled]="guardando()">
+                    @if (editando()) { {{ guardando() ? 'Guardando...' : 'Guardar cambios' }} }
+                    @else { {{ guardando() ? 'Agregando...' : 'Agregar a la línea de tiempo' }} }
+                </button>
+                @if (editando()) {
+                <button class="btn-ghost" type="button" (click)="cancelarEdicion(fotoInput)" [disabled]="guardando()">
+                    Cancelar
+                </button>
+                }
+            </div>
         </form>
     </section>
 
@@ -85,9 +94,11 @@
         } @else {
         <ul class="lista">
             @for (hito of hitos(); track hito.id) {
-            <li>
+            <li [class.editando]="editando()?.id === hito.id">
                 @if (hito.foto_url) {
-                <img [src]="hito.foto_url" alt="">
+                <span class="miniatura">
+                    <img [src]="hito.foto_url" alt="" [style]="estiloFoto(hito.foto_pos_x, hito.foto_pos_y, hito.foto_zoom)">
+                </span>
                 } @else {
                 <span class="sin-foto"><svg lucideMilestone aria-hidden="true"></svg></span>
                 }
@@ -95,6 +106,10 @@
                     <strong>{{ hito.titulo }}</strong>
                     <span>{{ hito.fecha | date:'dd/MM/yyyy' }}</span>
                 </div>
+                <button class="btn-editar" (click)="editar(hito)" [attr.aria-label]="'Editar ' + hito.titulo"
+                    title="Editar">
+                    <svg lucidePencil></svg>
+                </button>
                 <button class="btn-eliminar" (click)="pedirEliminar(hito)" [attr.aria-label]="'Eliminar ' + hito.titulo"
                     title="Eliminar">
                     <svg lucideTrash2></svg>

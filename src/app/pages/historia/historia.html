@@ -42,13 +42,16 @@
                     <span class="anio">{{ anio(hito.fecha) }}</span>
                     <time class="fecha" [attr.datetime]="hito.fecha">{{ fechaTexto(hito.fecha) }}</time>
                     <h2>{{ hito.titulo }}</h2>
-
-                    @if (hito.foto_url) {
-                    <img class="foto" [src]="hito.foto_url" [alt]="hito.titulo" loading="lazy">
-                    }
-
                     <p class="descripcion">{{ hito.descripcion }}</p>
                 </article>
+
+                <!-- la foto va del otro lado de la línea, enfrente de la tarjeta -->
+                @if (hito.foto_url) {
+                <div class="foto">
+                    <img [src]="hito.foto_url" [alt]="hito.titulo" loading="lazy"
+                        [style]="estiloFoto(hito.foto_pos_x, hito.foto_pos_y, hito.foto_zoom)">
+                </div>
+                }
             </li>
             }
         </ol>

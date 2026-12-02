@@ -1,18 +1,19 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideImagePlus, LucideTrash2 } from '@lucide/angular';
+import { LucideImagePlus, LucidePencil, LucideTrash2 } from '@lucide/angular';
 import { EventoPublico } from '../../entitys/evento-publico.interface';
 import {
   EventosPublicosService,
-  estiloFoto,
   FOTO_MAX_BYTES,
   FOTO_TIPOS,
 } from '../../services/eventos-publicos-service/eventos-publicos-service';
+import { EncuadreFoto } from '../../shared/encuadre-foto/encuadre-foto';
+import { estiloFoto } from '../../shared/utils/estilo-foto';
 
 @Component({
   selector: 'app-eventos-publicos-admin',
-  imports: [ReactiveFormsModule, DatePipe, LucideImagePlus, LucideTrash2],
+  imports: [ReactiveFormsModule, DatePipe, LucideImagePlus, LucidePencil, LucideTrash2, EncuadreFoto],
   templateUrl: './eventos-publicos-admin.html',
   styleUrl: './eventos-publicos-admin.css',
   host: { '(document:keydown.escape)': 'cancelarEliminar()' },
@@ -25,21 +26,20 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
   cargando = signal(true);
   error = signal('');
 
+  // null = se está creando uno nuevo; si no, el evento que se está editando
+  editando = signal<EventoPublico | null>(null);
+
   foto = signal<File | null>(null);
   preview = signal<string | null>(null);
   errorFoto = signal('');
-  // Sin zoom, en el cuadrado sobra foto en un solo sentido: 'y' si es más alta, 'x' si es más ancha, null si es cuadrada
-  eje = signal<'x' | 'y' | null>(null);
   posX = signal(50);
   posY = signal(50);
   zoom = signal(100);
-  // con zoom sobra foto para los dos lados, así que se puede mover en los dos sentidos
-  moverX = computed(() => this.eje() === 'x' || this.zoom() > 100);
-  moverY = computed(() => this.eje() === 'y' || this.zoom() > 100);
   estiloPreview = computed(() => estiloFoto(this.posX(), this.posY(), this.zoom()));
+  estiloFoto = estiloFoto;
   guardando = signal(false);
   errorForm = signal('');
-  publicado = signal(false);
+  mensajeOk = signal('');
 
   hayPasados = computed(() => this.eventos().some(e => this.esPasado(e)));
   confirmarPasados = signal(false);
@@ -91,11 +91,8 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     const archivo = input.files?.[0] ?? null;
     this.errorFoto.set('');
-    this.limpiarPreview();
-    this.foto.set(null);
-    this.reiniciarEncuadre();
-
     if (!archivo) return;
+
     if (!FOTO_TIPOS.includes(archivo.type)) {
       this.errorFoto.set('La foto tiene que ser JPG, PNG o WEBP.');
       input.value = '';
@@ -107,29 +104,48 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
       return;
     }
 
+    this.limpiarPreview();
     this.foto.set(archivo);
+    this.reiniciarEncuadre();
     // URL temporal del navegador para mostrar la foto antes de subirla
     this.preview.set(URL.createObjectURL(archivo));
   }
 
-  fotoCargada(img: HTMLImageElement) {
-    const { naturalWidth: ancho, naturalHeight: alto } = img;
-    this.eje.set(alto > ancho ? 'y' : ancho > alto ? 'x' : null);
+  editar(evento: EventoPublico) {
+    this.limpiarFormulario();
+    this.editando.set(evento);
+    this.form.setValue({
+      titulo: evento.titulo,
+      descripcion: evento.descripcion,
+      fecha: evento.fecha,
+      horaInicio: evento.hora_inicio?.slice(0, 5) ?? '',
+      fechaFin: evento.fecha_fin,
+      horaFin: evento.hora_fin?.slice(0, 5) ?? '',
+    });
+    this.preview.set(evento.foto_url);
+    this.posX.set(evento.foto_pos_x);
+    this.posY.set(evento.foto_pos_y);
+    this.zoom.set(evento.foto_zoom);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  objectPosition(x: number, y: number): string {
-    return `${x}% ${y}%`;
+  cancelarEdicion(fileInput: HTMLInputElement) {
+    this.limpiarFormulario();
+    fileInput.value = '';
   }
 
-  // vuelve a 100 y recentra el sentido que ya no se puede mover, así lo que se guarda es lo que se ve
-  cambiarZoom(valor: number) {
-    this.zoom.set(valor);
-    if (!this.moverX()) this.posX.set(50);
-    if (!this.moverY()) this.posY.set(50);
+  private limpiarFormulario() {
+    this.editando.set(null);
+    this.form.reset();
+    this.foto.set(null);
+    this.limpiarPreview();
+    this.reiniciarEncuadre();
+    this.errorFoto.set('');
+    this.errorForm.set('');
+    this.mensajeOk.set('');
   }
 
   private reiniciarEncuadre() {
-    this.eje.set(null);
     this.posX.set(50);
     this.posY.set(50);
     this.zoom.set(100);
@@ -137,7 +153,8 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
 
   private limpiarPreview() {
     const url = this.preview();
-    if (url) URL.revokeObjectURL(url);
+    // solo las URL temporales (blob:) se liberan; la de una foto ya subida es de Supabase
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
     this.preview.set(null);
   }
 
@@ -145,40 +162,37 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     return new Date(evento.termina_en) <= new Date();
   }
 
-  async publicar(fileInput: HTMLInputElement) {
+  async guardar(fileInput: HTMLInputElement) {
+    const editando = this.editando();
     const foto = this.foto();
-    if (this.form.invalid || !foto) {
+    if (this.form.invalid || (!foto && !editando)) {
       this.form.markAllAsTouched();
-      if (!foto) this.errorFoto.set('Elegí una foto para el evento.');
+      if (!foto && !editando) this.errorFoto.set('Elegí una foto para el evento.');
       return;
     }
 
     this.guardando.set(true);
     this.errorForm.set('');
-    this.publicado.set(false);
+    this.mensajeOk.set('');
     try {
-      const { titulo, descripcion, fecha, horaInicio, fechaFin, horaFin } = this.form.getRawValue();
-      await this.service.crear({
-        titulo: titulo.trim(),
-        descripcion: descripcion.trim(),
-        fecha,
-        horaInicio,
-        fechaFin,
-        horaFin,
-        foto,
+      const v = this.form.getRawValue();
+      const datos = {
+        ...v,
+        titulo: v.titulo.trim(),
+        descripcion: v.descripcion.trim(),
         fotoPosX: this.posX(),
         fotoPosY: this.posY(),
         fotoZoom: this.zoom(),
-      });
-      this.form.reset();
-      this.foto.set(null);
-      this.reiniciarEncuadre();
-      this.limpiarPreview();
+      };
+      if (editando) await this.service.actualizar(editando, datos, foto);
+      else await this.service.crear(datos, foto!);
+
+      this.limpiarFormulario();
       fileInput.value = '';
-      this.publicado.set(true);
+      this.mensajeOk.set(editando ? 'Cambios guardados.' : 'Evento publicado. Ya se ve en la página principal.');
       await this.cargar();
     } catch (e) {
-      this.errorForm.set(e instanceof Error ? e.message : 'No se pudo publicar el evento.');
+      this.errorForm.set(e instanceof Error ? e.message : 'No se pudo guardar el evento.');
     } finally {
       this.guardando.set(false);
     }
@@ -224,6 +238,8 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.errorEliminar.set('');
     try {
       await this.service.eliminar(evento);
+      // si justo se estaba editando ese evento, el formulario vuelve a "nuevo"
+      if (this.editando()?.id === evento.id) this.limpiarFormulario();
       this.eventoAEliminar.set(null);
       await this.cargar();
     } catch {

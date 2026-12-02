@@ -6,14 +6,16 @@ const BUCKET = 'eventos-publicos';
 export const FOTO_MAX_BYTES = 5 * 1024 * 1024;   // mismo límite que el bucket en eventos_publicos.sql
 export const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
 
-// Estilo del <img> cuadrado (con object-fit: cover y el contenedor con overflow: hidden).
-// El zoom se ancla en el mismo punto que la posición: con x = 0 se agranda desde el borde izquierdo, etc.
-export function estiloFoto(x: number, y: number, zoom: number) {
-  return {
-    'object-position': `${x}% ${y}%`,
-    'transform-origin': `${x}% ${y}%`,
-    transform: `scale(${zoom / 100})`,
-  };
+export interface DatosEvento {
+  titulo: string;
+  descripcion: string;
+  fecha: string;
+  horaInicio: string;   // 'HH:MM'
+  fechaFin: string;
+  horaFin: string;
+  fotoPosX: number;
+  fotoPosY: number;
+  fotoZoom: number;
 }
 
 @Injectable({
@@ -46,55 +48,75 @@ export class EventosPublicosService {
     return (data ?? []) as EventoPublico[];
   }
 
-  async crear(evento: {
-    titulo: string;
-    descripcion: string;
-    fecha: string;
-    horaInicio: string;   // 'HH:MM'
-    fechaFin: string;
-    horaFin: string;
-    foto: File;
-    fotoPosX: number;
-    fotoPosY: number;
-    fotoZoom: number;
-  }): Promise<void> {
-    if (!FOTO_TIPOS.includes(evento.foto.type)) throw new Error('La foto tiene que ser JPG, PNG o WEBP.');
-    if (evento.foto.size > FOTO_MAX_BYTES) throw new Error('La foto pesa más de 5 MB.');
-
-    // sin zona en el texto, new Date lo toma en la hora local del navegador (Argentina)
-    const empieza = new Date(`${evento.fecha}T${evento.horaInicio}`);
-    const termina = new Date(`${evento.fechaFin}T${evento.horaFin}`);
-    if (!(termina > empieza)) throw new Error('El evento tiene que terminar después de empezar.');
-
-    const storage = this.supabaseService.supabase.storage.from(BUCKET);
-    const extension = evento.foto.type.split('/')[1];
-    const path = `${crypto.randomUUID()}.${extension}`;
-
-    const subida = await storage.upload(path, evento.foto, { contentType: evento.foto.type });
-    if (subida.error) throw subida.error;
+  async crear(datos: DatosEvento, foto: File): Promise<void> {
+    const fila = this.fila(datos);
+    const subida = await this.subirFoto(foto);
 
     const { error } = await this.supabaseService.supabase
       .from('eventos_publicos')
-      .insert({
-        titulo: evento.titulo,
-        descripcion: evento.descripcion,
-        fecha: evento.fecha,
-        hora_inicio: evento.horaInicio,
-        fecha_fin: evento.fechaFin,
-        hora_fin: evento.horaFin,
-        termina_en: termina.toISOString(),
-        foto_url: storage.getPublicUrl(path).data.publicUrl,
-        foto_path: path,
-        foto_pos_x: evento.fotoPosX,
-        foto_pos_y: evento.fotoPosY,
-        foto_zoom: evento.fotoZoom,
-      });
+      .insert({ ...fila, ...subida });
 
     if (error) {
       // si no se guardó el evento, la foto quedaría huérfana en el bucket
-      await storage.remove([path]);
+      await this.storage().remove([subida.foto_path]);
       throw error;
     }
+  }
+
+  // fotoNueva null = se queda la foto que tenía (solo cambian los datos o el encuadre)
+  async actualizar(evento: EventoPublico, datos: DatosEvento, fotoNueva: File | null): Promise<void> {
+    const fila = this.fila(datos);
+    const subida = fotoNueva ? await this.subirFoto(fotoNueva) : null;
+
+    // el .select() devuelve lo cambiado: si RLS lo bloquea no hay error, solo viene vacío
+    const { data, error } = await this.supabaseService.supabase
+      .from('eventos_publicos')
+      .update({ ...fila, ...subida })
+      .eq('id', evento.id)
+      .select('id');
+
+    if (error || !data?.length) {
+      if (subida) await this.storage().remove([subida.foto_path]);
+      throw error ?? new Error('No se guardaron los cambios (¿corriste eventos_publicos_v2.sql en Supabase?).');
+    }
+
+    // best-effort: la foto vieja ya no la usa nadie
+    if (subida && evento.foto_path) await this.storage().remove([evento.foto_path]);
+  }
+
+  private storage() {
+    return this.supabaseService.supabase.storage.from(BUCKET);
+  }
+
+  // datos del formulario -> columnas de la tabla, con la validación de fechas
+  private fila(d: DatosEvento) {
+    // sin zona en el texto, new Date lo toma en la hora local del navegador (Argentina)
+    const empieza = new Date(`${d.fecha}T${d.horaInicio}`);
+    const termina = new Date(`${d.fechaFin}T${d.horaFin}`);
+    if (!(termina > empieza)) throw new Error('El evento tiene que terminar después de empezar.');
+
+    return {
+      titulo: d.titulo,
+      descripcion: d.descripcion,
+      fecha: d.fecha,
+      hora_inicio: d.horaInicio,
+      fecha_fin: d.fechaFin,
+      hora_fin: d.horaFin,
+      termina_en: termina.toISOString(),
+      foto_pos_x: d.fotoPosX,
+      foto_pos_y: d.fotoPosY,
+      foto_zoom: d.fotoZoom,
+    };
+  }
+
+  private async subirFoto(foto: File) {
+    if (!FOTO_TIPOS.includes(foto.type)) throw new Error('La foto tiene que ser JPG, PNG o WEBP.');
+    if (foto.size > FOTO_MAX_BYTES) throw new Error('La foto pesa más de 5 MB.');
+
+    const path = `${crypto.randomUUID()}.${foto.type.split('/')[1]}`;
+    const { error } = await this.storage().upload(path, foto, { contentType: foto.type });
+    if (error) throw error;
+    return { foto_url: this.storage().getPublicUrl(path).data.publicUrl, foto_path: path };
   }
 
   async eliminar(evento: EventoPublico): Promise<void> {

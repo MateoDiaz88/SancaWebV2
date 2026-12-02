@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { HitoHistoria } from '../../entitys/hito-historia.interface';
 import { HistoriaService } from '../../services/historia-service/historia-service';
 import { Reveal } from '../../shared/reveal/reveal';
+import { estiloFoto } from '../../shared/utils/estilo-foto';
 
 const MESES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -21,6 +22,7 @@ export class Historia implements OnInit {
   hitos = signal<HitoHistoria[]>([]);
   cargando = signal(true);
   error = signal('');
+  estiloFoto = estiloFoto;
 
   async ngOnInit() {
     await this.cargar();

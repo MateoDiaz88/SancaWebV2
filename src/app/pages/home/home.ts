@@ -3,7 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideChevronDown, LucideMail, LucideMapPin, LucideMessageCircle } from '@lucide/angular';
 import { ContactoService } from '../../services/contacto-service/contacto-service';
-import { EventosPublicosService, estiloFoto } from '../../services/eventos-publicos-service/eventos-publicos-service';
+import { EventosPublicosService } from '../../services/eventos-publicos-service/eventos-publicos-service';
+import { estiloFoto } from '../../shared/utils/estilo-foto';
 import { EventoPublico } from '../../entitys/evento-publico.interface';
 import { Reveal } from '../../shared/reveal/reveal';
 

@@ -7,13 +7,12 @@
 
 <div class="eventos-admin">
     <section class="card">
-        <h2>Nuevo evento</h2>
+        <h2>{{ editando() ? 'Editar evento' : 'Nuevo evento' }}</h2>
 
-        <form [formGroup]="form" (ngSubmit)="publicar(fotoInput)" novalidate>
+        <form [formGroup]="form" (ngSubmit)="guardar(fotoInput)" novalidate>
             <label class="foto" [class.con-foto]="preview()">
-                @if (preview()) {
-                <img #previewImg [src]="preview()" alt="Vista previa de la foto del evento"
-                    [style]="estiloPreview()" (load)="fotoCargada(previewImg)">
+                @if (preview(); as src) {
+                <img [src]="src" alt="Vista previa de la foto del evento" [style]="estiloPreview()">
                 <span class="cambiar">Cambiar foto</span>
                 } @else {
                 <svg lucideImagePlus aria-hidden="true"></svg>
@@ -21,28 +20,8 @@
                 }
                 <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
             </label>
-            @if (preview()) {
-            <div class="encuadre">
-                <label>
-                    <span>Zoom ({{ zoom() }}%)</span>
-                    <input type="range" min="100" max="300" step="5" [value]="zoom()"
-                        (input)="cambiarZoom(+$any($event.target).value)">
-                </label>
-                @if (moverX()) {
-                <label>
-                    <span>Mover: izquierda / derecha</span>
-                    <input type="range" min="0" max="100" [value]="posX()"
-                        (input)="posX.set(+$any($event.target).value)">
-                </label>
-                }
-                @if (moverY()) {
-                <label>
-                    <span>Mover: arriba / abajo</span>
-                    <input type="range" min="0" max="100" [value]="posY()"
-                        (input)="posY.set(+$any($event.target).value)">
-                </label>
-                }
-            </div>
+            @if (preview(); as src) {
+            <app-encuadre-foto [src]="src" [(posX)]="posX" [(posY)]="posY" [(zoom)]="zoom" />
             }
             @if (errorFoto()) {
             <small class="error">{{ errorFoto() }}</small>
@@ -94,13 +73,21 @@
             @if (errorForm()) {
             <p class="error" role="alert">{{ errorForm() }}</p>
             }
-            @if (publicado()) {
-            <p class="ok" role="status">Evento publicado. Ya se ve en la página principal.</p>
+            @if (mensajeOk()) {
+            <p class="ok" role="status">{{ mensajeOk() }}</p>
             }
 
-            <button class="btn-primario" type="submit" [disabled]="guardando()">
-                {{ guardando() ? 'Publicando...' : 'Publicar evento' }}
-            </button>
+            <div class="botones">
+                <button class="btn-primario" type="submit" [disabled]="guardando()">
+                    @if (editando()) { {{ guardando() ? 'Guardando...' : 'Guardar cambios' }} }
+                    @else { {{ guardando() ? 'Publicando...' : 'Publicar evento' }} }
+                </button>
+                @if (editando()) {
+                <button class="btn-ghost" type="button" (click)="cancelarEdicion(fotoInput)" [disabled]="guardando()">
+                    Cancelar
+                </button>
+                }
+            </div>
         </form>
     </section>
 
@@ -126,13 +113,19 @@
         } @else {
         <ul class="lista">
             @for (evento of eventos(); track evento.id) {
-            <li [class.pasado]="esPasado(evento)">
-                <img [src]="evento.foto_url" alt=""
-                    [style.object-position]="objectPosition(evento.foto_pos_x, evento.foto_pos_y)">
+            <li [class.pasado]="esPasado(evento)" [class.editando]="editando()?.id === evento.id">
+                <span class="miniatura">
+                    <img [src]="evento.foto_url" alt=""
+                        [style]="estiloFoto(evento.foto_pos_x, evento.foto_pos_y, evento.foto_zoom)">
+                </span>
                 <div class="info">
                     <strong>{{ evento.titulo }}</strong>
                     <span>{{ evento.fecha | date:'dd/MM/yyyy' }}@if (evento.hora_inicio) { {{ evento.hora_inicio.slice(0, 5) }} }@if (esPasado(evento)) { · ya terminó }</span>
                 </div>
+                <button class="btn-editar" (click)="editar(evento)" [attr.aria-label]="'Editar ' + evento.titulo"
+                    title="Editar">
+                    <svg lucidePencil></svg>
+                </button>
                 <button class="btn-eliminar" (click)="pedirEliminar(evento)" [attr.aria-label]="'Eliminar ' + evento.titulo"
                     title="Eliminar">
                     <svg lucideTrash2></svg>

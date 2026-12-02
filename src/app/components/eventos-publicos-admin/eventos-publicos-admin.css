@@ -115,27 +115,6 @@ form {
     }
 }
 
-.encuadre {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    max-width: 340px;
-    align-self: center;
-    font-size: .85rem;
-    font-weight: 600;
-
-    label {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    input {
-        accent-color: var(--borravino);
-    }
-}
-
 /* fecha y hora lado a lado */
 .fila {
     display: grid;
@@ -225,11 +204,23 @@ form {
         opacity: .55;
     }
 
-    img {
-        width: 64px;
-        height: 48px;
+    li.editando {
+        outline: 2px solid var(--borravino);
+    }
+
+    /* cuadrada y recortada, para que muestre el mismo encuadre que la portada */
+    .miniatura {
+        width: 52px;
+        height: 52px;
         flex-shrink: 0;
         border-radius: 8px;
+        overflow: hidden;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
         object-fit: cover;
     }
 
@@ -255,6 +246,32 @@ form {
         justify-content: center;
         color: var(--muted);
         background: none;
+    }
+}
+
+.botones {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-editar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--borravino);
+    cursor: pointer;
+
+    &:hover {
+        background: #f3e6ec;
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
     }
 }
 
