@@ -1,10 +1,12 @@
 -- Eventos públicos v2: correr una vez en Supabase > SQL Editor (después de eventos_publicos.sql).
---   1. Encuadre de la foto: la tarjeta de la portada es cuadrada; los porcentajes dicen qué parte se ve (50/50 = centro).
+--   1. Encuadre de la foto: la tarjeta de la portada es cuadrada; los porcentajes dicen qué parte se ve (50/50 = centro)
+--      y foto_zoom cuánto se agranda (100 = la foto justo llena el cuadrado, 300 = el triple).
 --   2. Horario y fecha de fin: el evento deja de mostrarse en la portada cuando termina (termina_en).
 
 alter table public.eventos_publicos
   add column if not exists foto_pos_x smallint not null default 50 check (foto_pos_x between 0 and 100),
   add column if not exists foto_pos_y smallint not null default 50 check (foto_pos_y between 0 and 100),
+  add column if not exists foto_zoom smallint not null default 100 check (foto_zoom between 100 and 300),
   add column if not exists hora_inicio time,
   add column if not exists fecha_fin date,
   add column if not exists hora_fin time,

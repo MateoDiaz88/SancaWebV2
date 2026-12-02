@@ -5,6 +5,7 @@ import { LucideImagePlus, LucideTrash2 } from '@lucide/angular';
 import { EventoPublico } from '../../entitys/evento-publico.interface';
 import {
   EventosPublicosService,
+  estiloFoto,
   FOTO_MAX_BYTES,
   FOTO_TIPOS,
 } from '../../services/eventos-publicos-service/eventos-publicos-service';
@@ -27,9 +28,15 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
   foto = signal<File | null>(null);
   preview = signal<string | null>(null);
   errorFoto = signal('');
-  // En el cuadrado solo sobra foto en un sentido: 'y' si es más alta, 'x' si es más ancha, null si ya es cuadrada
+  // Sin zoom, en el cuadrado sobra foto en un solo sentido: 'y' si es más alta, 'x' si es más ancha, null si es cuadrada
   eje = signal<'x' | 'y' | null>(null);
-  posicion = signal(50);
+  posX = signal(50);
+  posY = signal(50);
+  zoom = signal(100);
+  // con zoom sobra foto para los dos lados, así que se puede mover en los dos sentidos
+  moverX = computed(() => this.eje() === 'x' || this.zoom() > 100);
+  moverY = computed(() => this.eje() === 'y' || this.zoom() > 100);
+  estiloPreview = computed(() => estiloFoto(this.posX(), this.posY(), this.zoom()));
   guardando = signal(false);
   errorForm = signal('');
   publicado = signal(false);
@@ -86,8 +93,7 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.errorFoto.set('');
     this.limpiarPreview();
     this.foto.set(null);
-    this.eje.set(null);
-    this.posicion.set(50);
+    this.reiniciarEncuadre();
 
     if (!archivo) return;
     if (!FOTO_TIPOS.includes(archivo.type)) {
@@ -115,9 +121,18 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     return `${x}% ${y}%`;
   }
 
-  posicionPreview(): string {
-    const p = this.posicion();
-    return this.eje() === 'x' ? this.objectPosition(p, 50) : this.objectPosition(50, p);
+  // vuelve a 100 y recentra el sentido que ya no se puede mover, así lo que se guarda es lo que se ve
+  cambiarZoom(valor: number) {
+    this.zoom.set(valor);
+    if (!this.moverX()) this.posX.set(50);
+    if (!this.moverY()) this.posY.set(50);
+  }
+
+  private reiniciarEncuadre() {
+    this.eje.set(null);
+    this.posX.set(50);
+    this.posY.set(50);
+    this.zoom.set(100);
   }
 
   private limpiarPreview() {
@@ -143,7 +158,6 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
     this.publicado.set(false);
     try {
       const { titulo, descripcion, fecha, horaInicio, fechaFin, horaFin } = this.form.getRawValue();
-      const p = this.posicion();
       await this.service.crear({
         titulo: titulo.trim(),
         descripcion: descripcion.trim(),
@@ -152,13 +166,13 @@ export class EventosPublicosAdmin implements OnInit, OnDestroy {
         fechaFin,
         horaFin,
         foto,
-        fotoPosX: this.eje() === 'x' ? p : 50,
-        fotoPosY: this.eje() === 'y' ? p : 50,
+        fotoPosX: this.posX(),
+        fotoPosY: this.posY(),
+        fotoZoom: this.zoom(),
       });
       this.form.reset();
       this.foto.set(null);
-      this.eje.set(null);
-      this.posicion.set(50);
+      this.reiniciarEncuadre();
       this.limpiarPreview();
       fileInput.value = '';
       this.publicado.set(true);

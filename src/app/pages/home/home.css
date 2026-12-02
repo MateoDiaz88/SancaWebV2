@@ -372,6 +372,7 @@
 .evento-foto {
   position: relative;
   aspect-ratio: 1;   /* cuadrada: los flyers suelen ser cuadrados o verticales */
+  overflow: hidden;  /* con zoom, la foto agrandada no se sale del cuadrado */
 }
 
 .evento-foto img {

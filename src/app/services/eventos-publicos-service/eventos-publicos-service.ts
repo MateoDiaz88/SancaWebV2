@@ -6,6 +6,16 @@ const BUCKET = 'eventos-publicos';
 export const FOTO_MAX_BYTES = 5 * 1024 * 1024;   // mismo límite que el bucket en eventos_publicos.sql
 export const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
 
+// Estilo del <img> cuadrado (con object-fit: cover y el contenedor con overflow: hidden).
+// El zoom se ancla en el mismo punto que la posición: con x = 0 se agranda desde el borde izquierdo, etc.
+export function estiloFoto(x: number, y: number, zoom: number) {
+  return {
+    'object-position': `${x}% ${y}%`,
+    'transform-origin': `${x}% ${y}%`,
+    transform: `scale(${zoom / 100})`,
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -46,6 +56,7 @@ export class EventosPublicosService {
     foto: File;
     fotoPosX: number;
     fotoPosY: number;
+    fotoZoom: number;
   }): Promise<void> {
     if (!FOTO_TIPOS.includes(evento.foto.type)) throw new Error('La foto tiene que ser JPG, PNG o WEBP.');
     if (evento.foto.size > FOTO_MAX_BYTES) throw new Error('La foto pesa más de 5 MB.');
@@ -76,6 +87,7 @@ export class EventosPublicosService {
         foto_path: path,
         foto_pos_x: evento.fotoPosX,
         foto_pos_y: evento.fotoPosY,
+        foto_zoom: evento.fotoZoom,
       });
 
     if (error) {

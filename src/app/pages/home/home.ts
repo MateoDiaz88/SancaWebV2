@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideChevronDown, LucideMail, LucideMapPin, LucideMessageCircle } from '@lucide/angular';
 import { ContactoService } from '../../services/contacto-service/contacto-service';
-import { EventosPublicosService } from '../../services/eventos-publicos-service/eventos-publicos-service';
+import { EventosPublicosService, estiloFoto } from '../../services/eventos-publicos-service/eventos-publicos-service';
 import { EventoPublico } from '../../entitys/evento-publico.interface';
 import { Reveal } from '../../shared/reveal/reveal';
 
@@ -21,6 +21,7 @@ export class Home implements OnInit {
   private eventosService = inject(EventosPublicosService);
 
   eventos = signal<EventoPublico[]>([]);
+  estiloFoto = estiloFoto;
 
   async ngOnInit() {
     try {

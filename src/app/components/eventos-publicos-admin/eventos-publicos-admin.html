@@ -13,7 +13,7 @@
             <label class="foto" [class.con-foto]="preview()">
                 @if (preview()) {
                 <img #previewImg [src]="preview()" alt="Vista previa de la foto del evento"
-                    [style.object-position]="posicionPreview()" (load)="fotoCargada(previewImg)">
+                    [style]="estiloPreview()" (load)="fotoCargada(previewImg)">
                 <span class="cambiar">Cambiar foto</span>
                 } @else {
                 <svg lucideImagePlus aria-hidden="true"></svg>
@@ -21,12 +21,28 @@
                 }
                 <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
             </label>
-            @if (preview() && eje()) {
-            <label class="encuadre">
-                <span>{{ eje() === 'y' ? 'Mover la foto: arriba / abajo' : 'Mover la foto: izquierda / derecha' }}</span>
-                <input type="range" min="0" max="100" [value]="posicion()"
-                    (input)="posicion.set(+$any($event.target).value)">
-            </label>
+            @if (preview()) {
+            <div class="encuadre">
+                <label>
+                    <span>Zoom ({{ zoom() }}%)</span>
+                    <input type="range" min="100" max="300" step="5" [value]="zoom()"
+                        (input)="cambiarZoom(+$any($event.target).value)">
+                </label>
+                @if (moverX()) {
+                <label>
+                    <span>Mover: izquierda / derecha</span>
+                    <input type="range" min="0" max="100" [value]="posX()"
+                        (input)="posX.set(+$any($event.target).value)">
+                </label>
+                }
+                @if (moverY()) {
+                <label>
+                    <span>Mover: arriba / abajo</span>
+                    <input type="range" min="0" max="100" [value]="posY()"
+                        (input)="posY.set(+$any($event.target).value)">
+                </label>
+                }
+            </div>
             }
             @if (errorFoto()) {
             <small class="error">{{ errorFoto() }}</small>

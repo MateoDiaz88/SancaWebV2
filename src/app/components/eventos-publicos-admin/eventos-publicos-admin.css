@@ -118,12 +118,18 @@ form {
 .encuadre {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     width: 100%;
     max-width: 340px;
     align-self: center;
     font-size: .85rem;
     font-weight: 600;
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
 
     input {
         accent-color: var(--borravino);
