@@ -1,0 +1,30 @@
+<section class="not-found">
+  <div class="contenido">
+    <p class="etiqueta">Error 404</p>
+
+    <div class="brujula" aria-hidden="true">
+      <svg lucideCompass></svg>
+    </div>
+
+    <h1>Te perdiste en el bosque</h1>
+
+    <p class="bajada">
+      La página que buscás no existe, cambió de lugar o el enlace está roto.
+      Volvamos juntos al campamento.
+    </p>
+
+    <div class="acciones">
+      <a routerLink="/" class="btn principal">
+        <svg lucideArrowLeft aria-hidden="true"></svg>
+        Volver al inicio
+      </a>
+      <a routerLink="/historia" class="btn secundario">Nuestra historia</a>
+    </div>
+
+    @if (autenticado()) {
+      <a [routerLink]="panel()" class="panel-link">Ir a mi panel →</a>
+    }
+
+    <p class="codigo">404 · Grupo Scout San Cayetano N°741</p>
+  </div>
+</section>

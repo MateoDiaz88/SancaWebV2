@@ -32,6 +32,12 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/usuario/usuario").then(m => m.Usuario),
         canActivate: [authGuard]
         
+    },
+    // Cualquier URL que no coincida con las anteriores: página 404.
+    // Tiene que quedar siempre al final, porque '**' atrapa todo.
+    {
+        path: "**",
+        loadComponent: () => import("./pages/not-found/not-found").then(m => m.NotFound)
     }
    
 ];
