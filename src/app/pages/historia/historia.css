@@ -111,7 +111,7 @@
     grid-template-columns: 1fr 1fr;
     column-gap: 6rem;
     align-items: start;
-    margin-bottom: 2rem;
+    margin-bottom: 3.5rem;
 }
 
 .tarjeta,
@@ -342,6 +342,7 @@
     .hito {
         grid-template-columns: 1fr;
         row-gap: 1rem;
+        margin-bottom: 2.5rem;
         padding-left: 2.4rem;
     }
 
