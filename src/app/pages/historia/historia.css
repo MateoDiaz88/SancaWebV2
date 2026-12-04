@@ -115,7 +115,7 @@
 }
 
 .tarjeta,
-.foto {
+.marco {
     grid-row: 1;
 }
 
@@ -123,7 +123,7 @@
     grid-column: 1;
 }
 
-.foto {
+.marco {
     grid-column: 2;
     justify-self: start;
 }
@@ -133,19 +133,150 @@
     grid-column: 2;
 }
 
-.hito.par .foto {
+.hito.par .marco {
     grid-column: 1;
     justify-self: end;
 }
 
-/* marco horizontal (4:3): el zoom y la posición se aplican al img de adentro */
-.foto {
+/* marco tipo foto revelada: borde blanco, más ancho abajo con el año, apenas torcida */
+.marco {
     width: 100%;
     max-width: 400px;
+    margin: 0;
+    padding: 12px 12px 0;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(90, 39, 66, .16), 0 2px 6px rgba(90, 39, 66, .08);
+    transform: rotate(1.5deg);
+    transition: transform .25s;
+}
+
+.hito.par .marco {
+    transform: rotate(-1.5deg);
+}
+
+.hito .marco:hover {
+    transform: rotate(0) scale(1.02);
+}
+
+.marco figcaption {
+    padding: .5rem 0 .65rem;
+    color: #5a2742;
+    font-family: 'Segoe Script', 'Bradley Hand', 'Comic Sans MS', cursive;
+    font-size: 1.15rem;
+    text-align: center;
+}
+
+/* opción 2, cuadro colgado: con la clase "cuadro" en la lista pisa el marco de foto revelada */
+.cuadro .marco {
+    padding: 18px 18px 14px;
+    border: 14px solid;
+    border-image: linear-gradient(135deg, #8a5a34, #5e3a1f 35%, #7a4b2a 60%, #4a2c16) 1;
+    border-radius: 0;
+    background: #f8f1e7;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 14px 30px rgba(60, 30, 20, .28);
+    text-align: center;
+}
+
+/* los cuadros cuelgan derechos */
+.cuadro .hito .marco {
+    transform: none;
+}
+
+.cuadro .hito .marco:hover {
+    transform: scale(1.02);
+}
+
+.cuadro .marco .foto {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .18);
+}
+
+/* plaquita dorada con el año */
+.cuadro .marco figcaption {
+    display: inline-block;
+    margin-top: 12px;
+    padding: .15rem .9rem;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #e8cf8a, #b8913f 50%, #e3c57a);
+    color: #3f2a10;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+
+/* opción 3, cuadro antiguo con detalles: clase "cuadro-detalle" en la lista */
+.cuadro-detalle .hito .marco {
+    position: relative;
+    padding: 24px 24px 16px;
+    border: 20px solid;
+    /* veta de la madera */
+    border-image: repeating-linear-gradient(45deg, #6b4226 0 3px, #5a361d 3px 7px, #74492a 7px 10px, #5e3a1f 10px 13px) 20;
+    border-radius: 0;
+    background: radial-gradient(circle at 30% 20%, #fbf6ec, #f1e6d2);
+    /* adentro: filete dorado contra el paspartú. afuera: borde oscuro, moldura dorada y sombra en la pared */
+    box-shadow:
+        inset 0 0 0 3px #c9a24a,
+        inset 0 0 0 4px #7a5a1e,
+        inset 0 6px 10px rgba(0, 0, 0, .12),
+        0 0 0 2px #3a2210,
+        0 0 0 5px #c9a24a,
+        0 0 0 6px #6b4e1a,
+        0 18px 34px rgba(60, 30, 20, .32);
+    transform: none;
+    text-align: center;
+}
+
+.cuadro-detalle .hito .marco:hover {
+    transform: scale(1.02);
+}
+
+/* rosetas doradas en las cuatro esquinas, encima de la madera */
+.cuadro-detalle .marco::before {
+    content: "";
+    position: absolute;
+    inset: -20px;
+    pointer-events: none;
+    --roseta: radial-gradient(circle, #f3dc98 0 3px, #b8913f 4px 5px, #6b4e1a 6px, transparent 7px);
+    background:
+        var(--roseta) top left / 20px 20px no-repeat,
+        var(--roseta) top right / 20px 20px no-repeat,
+        var(--roseta) bottom left / 20px 20px no-repeat,
+        var(--roseta) bottom right / 20px 20px no-repeat;
+}
+
+/* corte biselado del paspartú alrededor de la foto */
+.cuadro-detalle .marco .foto {
+    box-shadow: 0 0 0 4px #fffaf0, 0 0 0 5px rgba(90, 60, 20, .25), inset 0 0 12px rgba(0, 0, 0, .2);
+}
+
+/* plaquita de bronce con dos tornillos */
+.cuadro-detalle .marco figcaption {
+    display: inline-block;
+    margin-top: 14px;
+    padding: .2rem 1.4rem;
+    border: 1px solid #8a6a2a;
+    border-radius: 2px;
+    background:
+        radial-gradient(circle at 8px 50%, #5a4216 0 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 8px) 50%, #5a4216 0 2px, transparent 2.5px),
+        linear-gradient(135deg, #ecd593, #b8913f 50%, #e3c57a);
+    color: #3f2a10;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+/* ventana 4:3 de la foto: el zoom y la posición se aplican al img de adentro */
+.foto {
+    width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: 1rem;
-    box-shadow: 0 10px 30px rgba(90, 39, 66, .12);
+    border-radius: 2px;
 }
 
 .foto img {
@@ -218,6 +349,278 @@
     font-size: .96rem;
     line-height: 1.65;
     white-space: pre-line;
+}
+
+/* TARJETAS DE PAPEL: clase "papel-1", "papel-2" o "papel-3" en la lista, se combina con la del marco */
+
+/* papel 1: hoja lisa color crema */
+.papel-1 .tarjeta {
+    border: 1px solid #ece1cc;
+    border-radius: 3px;
+    background: #fffaf0;
+    box-shadow: 0 1px 2px rgba(90, 60, 30, .12), 0 8px 20px rgba(90, 60, 30, .1);
+}
+
+/* papel 2: hoja de cuaderno con renglones, margen rojo y cinta arriba */
+.papel-2 .tarjeta {
+    padding-left: 3.1rem;
+    border: none;
+    border-radius: 2px;
+    background:
+        linear-gradient(90deg, transparent 2.3rem, rgba(210, 70, 70, .45) 2.3rem calc(2.3rem + 2px), transparent calc(2.3rem + 2px)),
+        repeating-linear-gradient(#fffef9 0 1.6rem, #cfdeea 1.6rem calc(1.6rem + 1px));
+    box-shadow: 0 2px 4px rgba(60, 50, 40, .12), 0 10px 22px rgba(60, 50, 40, .12);
+}
+
+.papel-2 .tarjeta .descripcion {
+    line-height: 1.6rem;
+}
+
+.papel-2 .tarjeta::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 92px;
+    height: 24px;
+    background: rgba(250, 236, 180, .7);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+    transform: translateX(-50%) rotate(-3deg);
+}
+
+.papel-2 .hito .tarjeta {
+    transform: rotate(-.8deg);
+}
+
+.papel-2 .hito.par .tarjeta {
+    transform: rotate(.8deg);
+}
+
+/* papel 3: pergamino viejo con bordes quemados, borde de abajo roto y chinche */
+.papel-3 .tarjeta {
+    isolation: isolate;
+    padding: 1.7rem 1.7rem 2.2rem;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    /* drop-shadow en vez de box-shadow: así la sombra sigue el borde roto */
+    filter: drop-shadow(0 8px 14px rgba(70, 40, 20, .25));
+}
+
+.papel-3 .tarjeta:hover {
+    box-shadow: none;
+}
+
+.papel-3 .tarjeta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .55), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(140, 90, 30, .2), transparent 35%),
+        #f1e2bf;
+    box-shadow: inset 0 0 40px rgba(120, 70, 20, .38);
+    clip-path: polygon(0 2%, 4% 0, 30% 1%, 60% 0, 96% 1%, 100% 3%, 99% 40%, 100% 70%, 99% 96%,
+            92% 99%, 85% 96%, 78% 100%, 70% 97%, 62% 100%, 55% 96%, 47% 99%, 40% 96%,
+            32% 100%, 24% 97%, 16% 100%, 8% 97%, 0 99%, 1% 60%, 0 30%);
+}
+
+/* chinche roja clavada arriba */
+.papel-3 .tarjeta::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff9a8a, #c0392b 45%, #7a1f16);
+    transform: translateX(-50%);
+}
+
+.papel-3 .hito .tarjeta {
+    transform: rotate(-1deg);
+}
+
+.papel-3 .hito.par .tarjeta {
+    transform: rotate(1deg);
+}
+
+/* el año como sello de tinta */
+.papel-3 .anio {
+    border: 2px solid #8a3b2a;
+    border-radius: 4px;
+    background: none;
+    color: #8a3b2a;
+    font-family: Georgia, 'Times New Roman', serif;
+    transform: rotate(-4deg);
+}
+
+.papel-3 .fecha {
+    color: #7a5a3a;
+    font-style: italic;
+}
+
+.papel-3 .tarjeta h2 {
+    color: #4a2c16;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+.papel-3 .descripcion {
+    color: #4f3a26;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* papel 4: papel madera con costura punteada, como una insignia scout, y cintas en las esquinas */
+.papel-4 .tarjeta {
+    padding: 1.6rem 1.7rem;
+    border: none;
+    border-radius: 4px;
+    background:
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(25deg, rgba(0, 0, 0, .035) 0 1px, transparent 1px 4px),
+        linear-gradient(160deg, #e2c79a, #d2b07c);
+    box-shadow: 0 2px 4px rgba(70, 45, 20, .18), 0 12px 24px rgba(70, 45, 20, .16);
+    outline: 2px dashed rgba(90, 55, 25, .55);
+    outline-offset: -9px;
+}
+
+.papel-4 .tarjeta:hover {
+    box-shadow: 0 2px 4px rgba(70, 45, 20, .18), 0 18px 32px rgba(70, 45, 20, .22);
+}
+
+/* cintas cruzadas en las dos esquinas de arriba */
+.papel-4 .tarjeta::before,
+.papel-4 .tarjeta::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 70px;
+    height: 20px;
+    background: rgba(255, 250, 235, .6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+.papel-4 .tarjeta::before {
+    left: -18px;
+    transform: rotate(-40deg);
+}
+
+.papel-4 .tarjeta::after {
+    right: -18px;
+    transform: rotate(40deg);
+}
+
+/* el año como etiqueta blanca impresa */
+.papel-4 .anio {
+    border-radius: 2px;
+    background: #fffaf0;
+    color: #5a2742;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+
+.papel-4 .fecha {
+    color: #6b4a2a;
+}
+
+.papel-4 .tarjeta h2 {
+    color: #3f2614;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+.papel-4 .descripcion {
+    color: #4a3220;
+}
+
+/* papel 5: rollo de papiro con los extremos enrollados; colores y plaquita hacen juego con el cuadro antiguo */
+.papel-5 .tarjeta {
+    margin: 12px 0;
+    padding: 2.2rem 1.9rem;
+    border: none;
+    border-radius: 0;
+    /* fibras cruzadas del papiro sobre un tono más oscuro en los costados */
+    background:
+        repeating-linear-gradient(0deg, rgba(120, 80, 30, .06) 0 2px, transparent 2px 6px),
+        repeating-linear-gradient(90deg, rgba(120, 80, 30, .05) 0 1px, transparent 1px 7px),
+        linear-gradient(90deg, #e6d1a0, #f4e6c3 18%, #f4e6c3 82%, #e6d1a0);
+    /* sombra que tiran los rollos sobre el papel, arriba y abajo */
+    box-shadow:
+        inset 0 16px 12px -12px rgba(80, 50, 20, .35),
+        inset 0 -16px 12px -12px rgba(80, 50, 20, .35),
+        0 12px 26px rgba(60, 30, 20, .22);
+}
+
+.papel-5 .tarjeta:hover {
+    box-shadow:
+        inset 0 16px 12px -12px rgba(80, 50, 20, .35),
+        inset 0 -16px 12px -12px rgba(80, 50, 20, .35),
+        0 18px 34px rgba(60, 30, 20, .28);
+}
+
+/* los dos rollos: un cilindro de papel con las puntas de madera */
+.papel-5 .tarjeta::before,
+.papel-5 .tarjeta::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    height: 24px;
+    border-radius: 12px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .3), transparent 40%, rgba(0, 0, 0, .28)),
+        linear-gradient(90deg, #5e3a1f 0 12px, transparent 12px calc(100% - 12px), #5e3a1f calc(100% - 12px)),
+        linear-gradient(180deg, #c9a874, #f3e3bb 35%, #d8bb85 65%, #9c7a45);
+    box-shadow: 0 3px 6px rgba(60, 30, 20, .3);
+}
+
+.papel-5 .tarjeta::before {
+    top: -12px;
+}
+
+.papel-5 .tarjeta::after {
+    bottom: -12px;
+}
+
+/* el año en la misma plaquita de bronce con tornillos que el cuadro */
+.papel-5 .anio {
+    padding: .2rem 1.4rem;
+    border: 1px solid #8a6a2a;
+    border-radius: 2px;
+    background:
+        radial-gradient(circle at 8px 50%, #5a4216 0 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 8px) 50%, #5a4216 0 2px, transparent 2.5px),
+        linear-gradient(135deg, #ecd593, #b8913f 50%, #e3c57a);
+    color: #3f2a10;
+    font-family: Georgia, 'Times New Roman', serif;
+    letter-spacing: .14em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.papel-5 .fecha {
+    color: #7a5a3a;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+}
+
+/* título con una línea dorada abajo */
+.papel-5 .tarjeta h2 {
+    padding-bottom: .55rem;
+    border-bottom: 1px solid rgba(184, 145, 63, .6);
+    color: #4a2c16;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+.papel-5 .descripcion {
+    color: #4f3a26;
+}
+
+/* al pasar el mouse la hoja se endereza, va al final para ganarle a la inclinación */
+.papel-2 .hito .tarjeta:hover,
+.papel-3 .hito .tarjeta:hover {
+    transform: rotate(0) translateY(-3px);
 }
 
 /* ESTADOS */
@@ -352,8 +755,8 @@
         grid-row: 1;
     }
 
-    .hito .foto,
-    .hito.par .foto {
+    .hito .marco,
+    .hito.par .marco {
         grid-column: 1;
         grid-row: 2;
         justify-self: start;
@@ -375,7 +778,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .tarjeta,
-    .hero-cta {
+    .hero-cta,
+    .marco {
         transition: none;
     }
 

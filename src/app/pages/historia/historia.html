@@ -35,7 +35,7 @@
             <p>Todavía no cargamos los momentos de nuestra historia. ¡Volvé pronto!</p>
         </div>
         } @else {
-        <ol class="linea" aria-label="Línea de tiempo del Grupo Scout San Cayetano">
+        <ol class="linea cuadro-detalle papel-5" aria-label="Línea de tiempo del Grupo Scout San Cayetano">
             @for (hito of hitos(); track hito.id; let i = $index) {
             <li class="hito" [class.par]="i % 2 === 0" appReveal>
                 <article class="tarjeta">
@@ -47,10 +47,13 @@
 
                 <!-- la foto va del otro lado de la línea, enfrente de la tarjeta -->
                 @if (hito.foto_url) {
-                <div class="foto">
-                    <img [src]="hito.foto_url" [alt]="hito.titulo" loading="lazy"
-                        [style]="estiloFoto(hito.foto_pos_x, hito.foto_pos_y, hito.foto_zoom)">
-                </div>
+                <figure class="marco">
+                    <div class="foto">
+                        <img [src]="hito.foto_url" [alt]="hito.titulo" loading="lazy"
+                            [style]="estiloFoto(hito.foto_pos_x, hito.foto_pos_y, hito.foto_zoom)">
+                    </div>
+                    <figcaption>{{ anio(hito.fecha) }}</figcaption>
+                </figure>
                 }
             </li>
             }
