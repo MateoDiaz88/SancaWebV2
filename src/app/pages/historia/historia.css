@@ -138,11 +138,11 @@
     justify-self: end;
 }
 
-/* marco cuadrado: el zoom y la posición se aplican al img de adentro */
+/* marco horizontal (4:3): el zoom y la posición se aplican al img de adentro */
 .foto {
     width: 100%;
-    max-width: 320px;
-    aspect-ratio: 1;
+    max-width: 400px;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 1rem;
     box-shadow: 0 10px 30px rgba(90, 39, 66, .12);
