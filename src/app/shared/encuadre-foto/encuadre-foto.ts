@@ -1,6 +1,6 @@
 import { Component, computed, effect, input, model, signal } from '@angular/core';
 
-// Sliders de zoom y posición para una foto que se muestra en un marco cuadrado.
+// Sliders de zoom y posición para una foto que se muestra recortada en un marco (cuadrado u otra proporción).
 // Uso: <app-encuadre-foto [src]="preview" [(posX)]="posX" [(posY)]="posY" [(zoom)]="zoom" />
 @Component({
   selector: 'app-encuadre-foto',
@@ -47,11 +47,13 @@ import { Component, computed, effect, input, model, signal } from '@angular/core
 })
 export class EncuadreFoto {
   src = input.required<string>();
+  // ancho / alto del marco donde se muestra la foto (1 = cuadrado, 4 / 3 = horizontal)
+  aspecto = input(1);
   posX = model(50);
   posY = model(50);
   zoom = model(100);
 
-  // sin zoom, en el cuadrado sobra foto en un solo sentido: 'y' si es más alta, 'x' si es más ancha
+  // sin zoom sobra foto en un solo sentido: 'y' si es más alta que el marco, 'x' si es más ancha
   private eje = signal<'x' | 'y' | null>(null);
   // con zoom sobra foto para los dos lados, así que se puede mover en los dos sentidos
   moverX = computed(() => this.eje() === 'x' || this.zoom() > 100);
@@ -62,9 +64,10 @@ export class EncuadreFoto {
     effect(() => {
       this.eje.set(null);
       const img = new Image();
+      const marco = this.aspecto();
       img.onload = () => {
-        const { naturalWidth: ancho, naturalHeight: alto } = img;
-        this.eje.set(alto > ancho ? 'y' : ancho > alto ? 'x' : null);
+        const foto = img.naturalWidth / img.naturalHeight;
+        this.eje.set(foto < marco ? 'y' : foto > marco ? 'x' : null);
       };
       img.src = this.src();
     });

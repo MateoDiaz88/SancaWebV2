@@ -48,7 +48,7 @@
                     <input #fotoInput type="file" [accept]="tiposAceptados" (change)="elegirFoto($event)">
                 </label>
                 @if (preview(); as src) {
-                <app-encuadre-foto [src]="src" [(posX)]="posX" [(posY)]="posY" [(zoom)]="zoom" />
+                <app-encuadre-foto [src]="src" [aspecto]="4 / 3" [(posX)]="posX" [(posY)]="posY" [(zoom)]="zoom" />
                 <button type="button" class="quitar-foto" (click)="quitarFoto(fotoInput)">Quitar foto</button>
                 }
                 @if (errorFoto()) {
