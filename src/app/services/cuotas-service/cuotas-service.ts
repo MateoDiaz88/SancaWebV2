@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from '../supabase-service/supabase-service';
-import { Cuotas } from '../../components/cuotas/cuotas';
 import { Cuota, CuotasConfig } from '../../entitys/cuotas.interface';
 
 @Injectable({
@@ -10,17 +9,27 @@ export class CuotasService {
   private supabase = inject(SupabaseService);
   client = this.supabase.supabase;
 
+  // Convierte el amount que Postgres devuelve como string a number.
+  private normalizarCuota(c: any): Cuota {
+    return {
+      id: c.id,
+      userId: c.userId ?? c.user_id,
+      year: Number(c.year),
+      month: Number(c.month),
+      paid: !!c.paid,
+      paidAt: c.paidAt ?? c.paid_at ?? null,
+      amount: c.amount === null || c.amount === undefined ? null : Number(c.amount),
+    };
+  }
+
   async listar(year: number): Promise<Cuota[]> {
-    // Postgres devuelve los numeric como string: los convertimos para poder compararlos.
     const { data, error } = await this.client
       .from('cuotas')
       .select('id, userId:user_id, year, month, paid, paidAt:paid_at, amount')
       .eq('year', year);
     if (error) throw error;
-    return (data ?? []).map(c => ({ ...c, amount: c.amount === null ? null : Number(c.amount) })) as Cuota[];
+    return (data ?? []).map((c) => this.normalizarCuota(c));
   }
-
-
 
   async listarConfig(): Promise<CuotasConfig[]> {
     const { data, error } = await this.client
@@ -30,45 +39,35 @@ export class CuotasService {
 
     if (error) throw error;
 
-    return (data ?? []).map(c => ({
+    return (data ?? []).map((c) => ({
       ...c,
-      amount: Number(c.amount)
+      amount: Number(c.amount),
     })) as CuotasConfig[];
   }
 
-  async pagarCuota(idCuota: string) {
-    const { error } = await this.client
-      .from("cuotas")
-      .update({ "paid": true })
-      .eq("id", idCuota);
-
-    if (error) {
-      throw error;
-    }
-  }
-
   /**
-   * upsert por (user_id, year, month): crea la fila si no existe y la pisa si ya estaba.
-   * paid_at se guarda solo con fecha (date), sin hora.
+   * Las escrituras pasan por funciones security definer (ver supabase/sql/cuotas.sql).
+   * El servidor valida el rol, calcula el importe vigente y la fecha de pago: el cliente
+   * no puede inventar esos valores ni marcarse cuotas ajenas.
    */
-  async marcarPaga(userId: string, year: number, month: number, amount: number) {
-    const { error } = await this.client.from('cuotas').upsert(
-      {
-        user_id: userId, year, month, paid: true,
-        paid_at: new Date().toISOString().split('T')[0], amount,
-      },
-      { onConflict: 'user_id,year,month' },
-    );
+  async marcarPaga(userId: string, year: number, month: number): Promise<Cuota> {
+    const { data, error } = await this.client.rpc('marcar_cuota_paga', {
+      p_user: userId,
+      p_year: year,
+      p_month: month,
+    });
     if (error) throw error;
+    return this.normalizarCuota(data);
   }
 
-  // Al desmarcar también se limpia el monto: sino quedaría el de una cuota pagada antes.
-  async marcarImpaga(userId: string, year: number, month: number) {
-    const { error } = await this.client
-      .from('cuotas')
-      .update({ paid: false, paid_at: null, amount: null })
-      .eq('user_id', userId).eq('year', year).eq('month', month);
+  async marcarImpaga(userId: string, year: number, month: number): Promise<Cuota> {
+    const { data, error } = await this.client.rpc('marcar_cuota_impaga', {
+      p_user: userId,
+      p_year: year,
+      p_month: month,
+    });
     if (error) throw error;
+    return this.normalizarCuota(data);
   }
 
   // Primera cuota impaga del año (ordenada por mes): es la que muestra el inicio.
@@ -91,26 +90,21 @@ export class CuotasService {
     }
 
     return data;
-
-
-
-
   }
 
-  async obtenerCuotasById(idUser: string | null) {
-    const hoy = new Date();
-    const añoActual = hoy.getFullYear()
-    const { data, error } = await this.client.from("cuotas")
-      .select("*")
-      .eq("user_id", idUser)
-      .eq("year", añoActual);
+  async obtenerCuotasById(idUser: string | null): Promise<Cuota[]> {
+    if (!idUser) return [];
 
-    if (error) {
-      throw error;
-    }
+    const añoActual = new Date().getFullYear();
+    const { data, error } = await this.client
+      .from('cuotas')
+      .select('id, userId:user_id, year, month, paid, paidAt:paid_at, amount')
+      .eq('user_id', idUser)
+      .eq('year', añoActual);
 
-    return data;
+    if (error) throw error;
 
+    return (data ?? []).map((c) => this.normalizarCuota(c));
   }
 
   async obtenerConfiguracionCuota() {
@@ -123,27 +117,23 @@ export class CuotasService {
     if (error) throw error;
     return data;
   }
+
   /**
-   * El monto nuevo se agrega como otra fila: vigente_desde indica desde cuándo rige.
+   * El monto nuevo se registra como otra fila vigente desde hoy (ver SQL).
    * Las cuotas ya pagadas conservan el monto que tenían.
    */
-  async agregarConfig(monto: number, year: number) {
-    const { data, error } = await this.client
-      .from('cuotas_config')
-      .insert({
-        year,
-        amount: monto,
-        vigente_desde: new Date().toISOString().split('T')[0]
-      })
-      .select('id, year, amount, vigente_desde')
-      .single();
-
+  async agregarConfig(monto: number, year: number): Promise<CuotasConfig> {
+    const { data, error } = await this.client.rpc('configurar_cuota', {
+      p_year: year,
+      p_amount: monto,
+    });
     if (error) throw error;
 
     return {
-      ...data,
-      amount: Number(data.amount)
+      id: data.id,
+      year: Number(data.year),
+      amount: Number(data.amount),
+      vigente_desde: data.vigente_desde,
     } as CuotasConfig;
   }
 }
-

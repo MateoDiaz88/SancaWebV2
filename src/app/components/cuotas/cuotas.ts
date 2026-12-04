@@ -38,6 +38,13 @@ export class Cuotas {
   error = signal('');
   usuarios = input.required<Usuario[]>();
 
+  // Confirmación antes de revertir un pago (desmarcar es destructivo).
+  cuotaARevertir = signal<{ userId: string; month: number; nombre: string } | null>(null);
+  revirtiendo = signal(false);
+
+  // Celdas con una escritura en curso: evita doble click y requests duplicados.
+  guardandoCeldas = signal(new Set<string>());
+
 
   // --- Filtros ---
   meses = MESES;
@@ -168,48 +175,132 @@ export class Cuotas {
   alDia = computed(() => this.total() - this.conDeuda());
 
 
-  // Cambio de estado de la cuota, es decir de pasar de debe a pagada o viceversa
+  private claveCelda(userId: string, month: number) {
+    return `${userId}-${this.anio()}-${month}`;
+  }
+
+  guardandoCelda(userId: string, month: number) {
+    return this.guardandoCeldas().has(this.claveCelda(userId, month));
+  }
+
+  private marcarGuardando(userId: string, month: number, valor: boolean) {
+    this.guardandoCeldas.update(s => {
+      const next = new Set(s);
+      const k = this.claveCelda(userId, month);
+      if (valor) next.add(k);
+      else next.delete(k);
+      return next;
+    });
+  }
+
+  nombreMes(month: number) {
+    return this.meses.find(m => m.n === month)?.label ?? String(month);
+  }
+
+  nombreUsuario(userId: string) {
+    const u = this.usuarios().find(x => x.id === userId);
+    return u ? `${u.nombre} ${u.apellido}` : 'el protagonista';
+  }
+
+  // Cambio de estado de la cuota. Marcar como paga es directo; desmarcar pide confirmación.
   async toggle(userId: string, month: number) {
     if (this.sinConfig()) return;
     if (this.estadoCuota(userId, month) === 'sin') return;
+    if (this.guardandoCelda(userId, month)) return;
+    if (this.revirtiendo()) return;
 
+    const existente = this.cuotas().find(
+      c => c.userId === userId && c.year === this.anio() && c.month === month,
+    );
+    const estabaPaga = existente?.paid ?? false;
+
+    if (estabaPaga) {
+      this.cuotaARevertir.set({ userId, month, nombre: this.nombreUsuario(userId) });
+      return;
+    }
+
+    await this.marcarPaga(userId, month);
+  }
+
+  cancelarReversion() {
+    if (this.revirtiendo()) return;
+    this.cuotaARevertir.set(null);
+  }
+
+  async confirmarReversion() {
+    const objetivo = this.cuotaARevertir();
+    if (!objetivo) return;
+    this.revirtiendo.set(true);
+    try {
+      await this.marcarImpaga(objetivo.userId, objetivo.month);
+      this.cuotaARevertir.set(null);
+    } finally {
+      this.revirtiendo.set(false);
+    }
+  }
+
+  private async marcarPaga(userId: string, month: number) {
     const year = this.anio();
-    const monto = this.montoAnual()
+    const monto = this.montoAnual();
     const anterior = this.cuotas();
     const existente = anterior.find(
       c => c.userId === userId && c.year === year && c.month === month,
     );
-    const estabaPaga = existente?.paid ?? false;
     const hoy = new Date().toISOString().split('T')[0];
 
-    // 1. cambio inmediato en pantalla
-    // Primero cambia el valor a nivel vista por mas que no se haya actualizado a nivel back el valor, en el caso de que ocurra algun error, revierte el valor inmediatamente
+    // Cambio optimista: se refleja al instante y se revierte si el servidor falla.
     if (!existente) {
       this.cuotas.update(l => [
         ...l,
         { id: crypto.randomUUID(), userId, year, month, paid: true, paidAt: hoy, amount: monto },
       ]);
     } else {
-      this.cuotas.update(l => l.map(c => c.id !== existente.id ? c : (
-        estabaPaga
-          ? { ...c, paid: false, paidAt: null, amount: null }
-          : { ...c, paid: true, paidAt: hoy, amount: monto }
-      )));
+      this.cuotas.update(l => l.map(c => c.id !== existente.id ? c : { ...c, paid: true, paidAt: hoy, amount: monto }));
     }
 
-    // 2. guardar en la base; si falla, volver atrás
+    this.marcarGuardando(userId, month, true);
     try {
-      if (estabaPaga) {
-        await this.cuotasService.marcarImpaga(userId, year, month);
-        this.notificacionesService.exito("¡Cuota pagada!", "Se cambió el estado de la cuota.")
-      } else {
-        await this.cuotasService.marcarPaga(userId, year, month, monto);
-        this.notificacionesService.exito("Exito", "Se cambió el estado de cuota.")
-      }
+      const guardada = await this.cuotasService.marcarPaga(userId, year, month);
+      // Reemplazamos la fila optimista por la real que devolvió el servidor (id/monto/fecha reales).
+      this.cuotas.update(l => {
+        const sinOptimista = l.filter(c => !(c.userId === userId && c.year === year && c.month === month && c.id !== guardada.id));
+        const idx = sinOptimista.findIndex(c => c.id === guardada.id);
+        if (idx >= 0) {
+          const copia = [...sinOptimista];
+          copia[idx] = guardada;
+          return copia;
+        }
+        return [...sinOptimista, guardada];
+      });
+      this.notificacionesService.exito('Cuota registrada', 'El pago se guardó correctamente.');
     } catch {
       this.cuotas.set(anterior);
-      this.notificacionesService.error("No se pudo guardar el cambio. Intente de nuevo.");
-      this.error.set('No se pudo guardar el cambio. Intentá de nuevo.');
+      this.notificacionesService.error('No se pudo guardar el cambio. Intentá de nuevo.');
+    } finally {
+      this.marcarGuardando(userId, month, false);
+    }
+  }
+
+  private async marcarImpaga(userId: string, month: number) {
+    const year = this.anio();
+    const anterior = this.cuotas();
+    const existente = anterior.find(
+      c => c.userId === userId && c.year === year && c.month === month,
+    );
+    if (!existente) return;
+
+    this.cuotas.update(l => l.map(c => c.id !== existente.id ? c : { ...c, paid: false, paidAt: null, amount: null }));
+
+    this.marcarGuardando(userId, month, true);
+    try {
+      const guardada = await this.cuotasService.marcarImpaga(userId, year, month);
+      this.cuotas.update(l => l.map(c => c.id === guardada.id ? guardada : c));
+      this.notificacionesService.exito('Pago revertido', 'La cuota volvió a quedar como impaga.');
+    } catch {
+      this.cuotas.set(anterior);
+      this.notificacionesService.error('No se pudo revertir el pago. Intentá de nuevo.');
+    } finally {
+      this.marcarGuardando(userId, month, false);
     }
   }
 
@@ -219,6 +310,7 @@ export class Cuotas {
       return;
     }
 
+    this.updating.set(true);
     try {
       const nuevaConfig = await this.cuotasService.agregarConfig(
         amount,
@@ -226,17 +318,16 @@ export class Cuotas {
       );
 
       this.config.update(lista => [...lista, nuevaConfig]);
-
       this.montoEditado.set(this.montoAnual());
-
       this.notificacionesService.exito(
         '¡Importe actualizado!',
         'El nuevo precio se guardó correctamente.'
       );
-
     } catch (error) {
       console.error(error);
       this.notificacionesService.error('No se pudo actualizar el importe.');
+    } finally {
+      this.updating.set(false);
     }
   }
 }

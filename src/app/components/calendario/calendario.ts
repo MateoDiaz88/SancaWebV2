@@ -158,7 +158,7 @@ export class Calendario {
   // modal con la lista de un evento
   asistenciaDe = signal<Evento | null>(null);
   filasAsistencia = signal<FilaAsistencia[]>([]);
-  cargandoAsistencia = signal(false);
+  cargandoAsistencia = signal(true);
   errorAsistencia = signal('');
 
   resumenAsistencia = computed(() => {

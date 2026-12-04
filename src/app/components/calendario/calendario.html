@@ -66,7 +66,8 @@
             <div class="info">
                 <strong class="titulo-cumple">
                     <svg lucideCake></svg>
-                    {{ esMiCumple(cu) ? '¡Feliz cumpleaños, ' + cu.nombre + '!' : 'Cumpleaños de ' + cu.nombre + ' ' + cu.apellido }}
+                    {{ esMiCumple(cu) ? '¡Feliz cumpleaños, ' + cu.nombre + '!' : 'Cumpleaños de ' + cu.nombre + ' ' +
+                    cu.apellido }}
                 </strong>
                 <small>{{ esMiCumple(cu) ? 'Toda la rama te saluda' : 'No te olvides de saludar' }}</small>
             </div>
@@ -87,8 +88,8 @@
                 <div class="asistencia" role="group" [attr.aria-label]="'¿Vas a ' + e.titulo + '?'">
                     <span>¿Vas?</span>
                     <button class="resp voy" [class.activa]="misRespuestas().get(e.id) === 'voy'"
-                        [attr.aria-pressed]="misRespuestas().get(e.id) === 'voy'"
-                        [disabled]="respondiendo() === e.id" (click)="responder(e, 'voy')">
+                        [attr.aria-pressed]="misRespuestas().get(e.id) === 'voy'" [disabled]="respondiendo() === e.id"
+                        (click)="responder(e, 'voy')">
                         <svg lucideCheck></svg> Voy
                     </button>
                     <button class="resp no-voy" [class.activa]="misRespuestas().get(e.id) === 'no_voy'"
@@ -201,7 +202,11 @@
         <p class="asis-evento">{{ ev.titulo }} · {{ cuando(ev) }}</p>
 
         @if (cargandoAsistencia()) {
-        <p class="vacio">Cargando...</p>
+         <div class="loading-container">
+
+             <div class="spinner"></div>
+             <p class="vacio">Cargando...</p>
+         </div>   
         } @else if (errorAsistencia()) {
         <p class="error-banner" role="alert">{{ errorAsistencia() }}</p>
         } @else {

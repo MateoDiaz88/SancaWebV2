@@ -156,7 +156,7 @@ La URL y la clave pública (anon) de Supabase están en `src/environments/`. La 
 
 Las tablas (`perfiles`, `ramas`, `equipos`, `cuotas`, `cuotas_config`, `eventos`, `avisos`) y sus políticas RLS se crearon desde el panel de Supabase. Además hay que:
 
-1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql`, `supabase/sql/mi_equipo.sql`, `supabase/sql/push_subscriptions.sql`, `supabase/sql/eventos_publicos.sql`, `supabase/sql/eventos_publicos_v2.sql`, `supabase/sql/historia.sql` y `supabase/sql/historia_v2.sql` (una vez cada uno, los v2 después de su original).
+1. Correr en **SQL Editor > New query** el contenido de `supabase/sql/asistencias.sql`, `supabase/sql/cumples_de_mi_rama.sql`, `supabase/sql/mi_equipo.sql`, `supabase/sql/push_subscriptions.sql`, `supabase/sql/eventos_publicos.sql`, `supabase/sql/eventos_publicos_v2.sql`, `supabase/sql/historia.sql`, `supabase/sql/historia_v2.sql` y `supabase/sql/cuotas.sql` (una vez cada uno, los v2 después de su original).
 2. Subir las Edge Functions de `supabase/functions/` (`login-dni`, `crear-usuario`, `actualizar-mi-perfil`, `registrar-push`, `enviar-push`) con **Verify JWT** desactivado, como figura en `supabase/config.toml`. `login-dni` se llama antes de tener sesión; las demás validan el token ellas mismas con `auth.getUser()`.
 
 Si una función o un SQL no está creado, la página devuelve un 404 o un error de "function not found": no es un problema del código sino que falta crearlo en Supabase.
