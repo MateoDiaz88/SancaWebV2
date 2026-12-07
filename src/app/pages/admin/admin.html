@@ -6,33 +6,38 @@
         </div>
 
         <nav>
-            <button [class.active]="seccion() === 'usuarios'" (click)="seccion.set('usuarios')">
+            <button [class.active]="seccion() === 'usuarios'" (click)="ir('usuarios')">
                 <svg lucideUsers></svg> Usuarios
             </button>
-            <button [class.active]="seccion() === 'form'" (click)="nuevo()">
-                <svg lucideUserPlus></svg> <span>Nuevo<span class="solo-desktop"> usuario</span></span>
+            <button class="nav-secundario" [class.active]="seccion() === 'form'" (click)="nuevo()">
+                <svg lucideUserPlus></svg> Nuevo usuario
             </button>
-            <button [class.active]="seccion() === 'cuotas'" (click)="seccion.set('cuotas')">
+            <button [class.active]="seccion() === 'cuotas'" (click)="ir('cuotas')">
                 <svg lucideWallet></svg> Cuotas
             </button>
 
-            <button [class.active]="seccion() === 'calendario'" (click)="seccion.set('calendario')">
+            <button [class.active]="seccion() === 'calendario'" (click)="ir('calendario')">
                 <svg lucideCalendar></svg> Calendario
             </button>
 
-            <button [class.active]="seccion()=== 'avisos'" (click)="seccion.set('avisos')">
+            <button [class.active]="seccion()=== 'avisos'" (click)="ir('avisos')">
                 <svg lucideMegaphone></svg> Avisos
-
             </button>
 
-            <button [class.active]="seccion() === 'eventos-publicos'" (click)="seccion.set('eventos-publicos')">
-                <svg lucidePartyPopper></svg> <span>Eventos<span class="solo-desktop"> públicos</span></span>
+            <button class="nav-secundario" [class.active]="seccion() === 'eventos-publicos'" (click)="ir('eventos-publicos')">
+                <svg lucidePartyPopper></svg> Eventos públicos
             </button>
 
-            <button [class.active]="seccion() === 'historia'" (click)="seccion.set('historia')">
+            <button class="nav-secundario" [class.active]="seccion() === 'historia'" (click)="ir('historia')">
                 <svg lucideMilestone></svg> Historia
             </button>
 
+            <button class="nav-mas"
+                [class.active]="menuMovilAbierto() || seccion() === 'form' || seccion() === 'eventos-publicos' || seccion() === 'historia'"
+                [attr.aria-expanded]="menuMovilAbierto()" aria-controls="menu-movil"
+                (click)="menuMovilAbierto.set(!menuMovilAbierto())">
+                <svg lucideEllipsis></svg> Más
+            </button>
         </nav>
 
         <div class="sidebar-footer">
@@ -45,6 +50,23 @@
             <button class="home" (click)="irAHome()"><svg lucideHouse></svg>Inicio</button>
         </div>
     </aside>
+
+    @if (menuMovilAbierto()) {
+    <div id="menu-movil" class="menu-movil" role="menu">
+        <button type="button" role="menuitem" [class.active]="seccion() === 'form'" (click)="nuevo()">
+            <svg lucideUserPlus></svg> Nuevo usuario
+        </button>
+        <button type="button" role="menuitem" [class.active]="seccion() === 'eventos-publicos'" (click)="ir('eventos-publicos')">
+            <svg lucidePartyPopper></svg> Eventos públicos
+        </button>
+        <button type="button" role="menuitem" [class.active]="seccion() === 'historia'" (click)="ir('historia')">
+            <svg lucideMilestone></svg> Historia
+        </button>
+        <button type="button" class="cerrar-menu" (click)="menuMovilAbierto.set(false)">
+            <svg lucideX></svg> Cerrar
+        </button>
+    </div>
+    }
 
     <main class="content">
         @if (seccion() === 'usuarios') {

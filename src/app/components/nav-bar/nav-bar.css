@@ -126,6 +126,17 @@
         height: 42px;
     }
 
+    /* el degradé transparente solo sirve sobre la foto: más abajo el logo blanco se mezclaba con el contenido claro */
+    .nav-bar-container {
+        transition: background .25s, padding .25s;
+    }
+
+    .nav-bar-container.con-fondo {
+        padding-bottom: 10px;
+        background: #3f1322;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+    }
+
     .btn-menu {
         display: grid;
     }

@@ -92,6 +92,12 @@
     }
 }
 
+/* El botón "Más" y su menú solo existen en la barra de abajo del celu. */
+.sidebar nav .nav-mas,
+.menu-movil {
+    display: none;
+}
+
 .sidebar-footer {
     margin-top: auto;
     display: flex;
@@ -647,6 +653,15 @@ tbody tr.inactivo {
             }
         }
 
+        /* Las secciones menos usadas salen de la barra y van al menú "Más". */
+        nav .nav-secundario {
+            display: none;
+        }
+
+        nav .nav-mas {
+            display: flex;
+        }
+
         .sidebar-footer {
             margin: 0;
             flex-direction: row;
@@ -673,9 +688,53 @@ tbody tr.inactivo {
         display: none;
     }
 
-    /* "Nuevo usuario" ya está en la barra de abajo */
-    .page-head .btn-primary {
-        display: none;
+    /* Menú "Más": va fuera del aside, flotando arriba de la barra de abajo. */
+    .menu-movil {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        z-index: 41;
+        display: grid;
+        gap: 6px;
+        padding: 10px;
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 -8px 30px rgba(94, 31, 51, .18);
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--crema);
+            color: var(--borravino);
+            font: inherit;
+            font-size: .9rem;
+            text-align: left;
+            cursor: pointer;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            &.active {
+                background: #f6e3e9;
+                font-weight: 600;
+            }
+
+            &.cerrar-menu {
+                justify-content: center;
+                background: none;
+                color: var(--muted);
+                font-size: .8rem;
+            }
+        }
     }
 
     /* espacio abajo para que la barra fija no tape el final del contenido */

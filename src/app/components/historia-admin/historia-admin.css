@@ -1,6 +1,7 @@
 .historia-admin {
     display: grid;
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr): con 1fr la columna no baja del ancho del contenido y en el celu se sale de la pantalla */
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
